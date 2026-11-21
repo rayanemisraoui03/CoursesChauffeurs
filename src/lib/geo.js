@@ -157,7 +157,10 @@ export function parseKml(xmlText) {
     else if (polys.length > 1) geom = { type: "MultiPolygon", coordinates: polys };
     else {
       const ls = kids(pm, "LineString").map((l) => coordsOf(text(l, "coordinates"))).filter((l) => l.length >= 2);
-      if (ls.length === 1) geom = { type: "LineString", coordinates: ls[0] };
+      // Une ligne fermée (début = fin) dessinée dans My Maps est une zone : on la remplit
+      const closed = (l) => l.length >= 4 && meters(l[0], l[l.length - 1]) < 30;
+      if (ls.length === 1 && closed(ls[0])) geom = { type: "Polygon", coordinates: [[...ls[0].slice(0, -1), ls[0][0]]] };
+      else if (ls.length === 1) geom = { type: "LineString", coordinates: ls[0] };
       else if (ls.length > 1) geom = { type: "MultiLineString", coordinates: ls };
       else {
         const pt = first(pm, "Point");
