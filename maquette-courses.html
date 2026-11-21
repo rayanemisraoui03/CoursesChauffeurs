@@ -1,0 +1,552 @@
+<title>Maquette Courses Chauffeurs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: explication à gauche, téléphone cliquable à droite ; empilé sur mobile */
+:root{
+  --bg:#e9edf0; --surface:#ffffff; --surface2:#f4f6f8; --ink:#13202a; --muted:#5d6c77; --line:#dbe2e7;
+  --brand:#0f3d4c; --brand-ink:#ffffff; --accent:#f2b705; --accent-ink:#1d1600;
+  --ok:#1d7f55; --warn:#b45309; --danger:#b83a28; --cut:#b45309;
+  --map-land:#e4ece3; --map-water:#a8d2e6;
+  --display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1317; --surface:#151e24; --surface2:#1b262d; --ink:#e4ebef; --muted:#8d9ea9; --line:#27343c;
+  --brand:#5db3c6; --brand-ink:#06171d; --accent:#f5c431; --accent-ink:#1d1600;
+  --ok:#4cc38a; --warn:#f0a24a; --danger:#ef7a66; --cut:#f0a24a; --map-land:#1b2824; --map-water:#1f4a5e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1317; --surface:#151e24; --surface2:#1b262d; --ink:#e4ebef; --muted:#8d9ea9; --line:#27343c;
+  --brand:#5db3c6; --brand-ink:#06171d; --accent:#f5c431; --accent-ink:#1d1600;
+  --ok:#4cc38a; --warn:#f0a24a; --danger:#ef7a66; --cut:#f0a24a; --map-land:#1b2824; --map-water:#1f4a5e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+.intro{min-width:0;position:sticky;top:24px}
+@media (max-width:820px){.intro{position:static}}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--display);font-size:32px;line-height:1.1;margin:6px 0 10px;text-wrap:balance}
+.intro p{max-width:60ch;color:var(--muted);margin:0 0 14px}
+.role{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin:6px 0 18px}
+.role button{border:0;background:transparent;color:var(--ink);font:600 14px var(--body);padding:10px 16px;border-radius:9px;cursor:pointer}
+.role button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.legend{display:grid;gap:8px;max-width:60ch;padding:0;margin:0;list-style:none}
+.legend li{display:flex;gap:10px;align-items:baseline;color:var(--ink)}
+.legend b{font-family:var(--display);min-width:92px}
+.note-ex{font-size:12px;color:var(--muted);margin-top:16px}
+
+/* Phone */
+.phone{width:100%;max-width:400px;justify-self:center;background:var(--surface);border:1px solid var(--line);border-radius:36px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(10,30,40,.35);height:800px;display:flex;flex-direction:column;position:relative}
+@media (max-width:820px){.phone{height:auto;min-height:720px;border-radius:24px}}
+.status{display:flex;justify-content:space-between;padding:12px 24px 4px;font:600 12px var(--body);color:var(--muted)}
+.apphead{padding:6px 18px 12px;border-bottom:1px solid var(--line)}
+.apphead .who{font-size:12px;color:var(--muted)}
+.apphead h2{font-family:var(--display);font-size:22px;margin:2px 0 0}
+.screen{flex:1;overflow-y:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:grid;border-top:1px solid var(--line);background:var(--surface);padding:6px 4px 10px}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 11px var(--body);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:10px;position:relative}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current="true"]{color:var(--brand)}
+.badge{position:absolute;top:2px;right:calc(50% - 20px);background:var(--danger);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;line-height:16px}
+
+/* Common */
+h3{font-family:var(--display);font-size:15px;margin:4px 0 0}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--body);padding:10px 14px;border-radius:12px;cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);padding:14px;font-size:16px}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed}
+.btn.amber{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.danger{color:var(--danger)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface2);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 13px var(--body);padding:8px 6px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.field{display:grid;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:15px var(--body);color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:64px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row > .grow{flex:1;min-width:0}
+.list{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{display:flex;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.item:first-child{border-top:0}
+.item .grow{flex:1;min-width:0}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.chip.cut{border-color:var(--cut);color:var(--cut)}
+.empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+
+/* Saisie */
+.amount{background:var(--brand);color:var(--brand-ink);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline}
+.amount .v{font-family:var(--display);font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.amount .l{font-size:12px;opacity:.8}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.types button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;padding:10px 4px;font:600 12px var(--body);cursor:pointer;min-height:50px;line-height:1.15}
+.types button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.keypad button{border:0;background:var(--surface2);color:var(--ink);font:600 20px var(--display);padding:11px 0;border-radius:11px;cursor:pointer}
+.keypad button:active{background:var(--line)}
+.editing{background:var(--surface2);border:1px solid var(--accent);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+
+/* Sommaire */
+.total{display:flex;justify-content:space-between;align-items:end;gap:10px;padding:14px 16px;border-radius:16px;background:var(--surface2)}
+.total .v{font-family:var(--display);font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.total .l{font-size:12px;color:var(--muted)}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;border-top:0;background:var(--surface2)}
+th:first-child,td:first-child{text-align:left}
+td.cut{color:var(--cut)}
+tr.foot td{font-weight:700;background:var(--surface2)}
+.weeks{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.weeks button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:6px 12px;font:600 12px var(--body);cursor:pointer}
+.weeks button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+/* Notes */
+.note{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.note .t{font-family:var(--display);font-size:22px;font-weight:700;grid-row:span 3;color:var(--brand)}
+.note .acts{grid-column:2;display:flex;gap:6px;margin-top:4px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.sw{width:48px;height:28px;border-radius:20px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked="true"]{background:var(--ok)}
+.sw[aria-checked="true"]::after{left:23px}
+.zones{display:flex;flex-wrap:wrap;gap:6px}
+.zones .chip{font-size:13px;padding:5px 6px 5px 10px;display:inline-flex;align-items:center;gap:4px}
+.zones .chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 4px}
+.msg{padding:12px;border-radius:14px;background:var(--surface2);display:grid;gap:4px}
+.msg .h{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+
+/* Notification banner + toast */
+.banner{position:absolute;left:10px;right:10px;top:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);display:flex;gap:10px;transform:translateY(-140%);transition:transform .35s ease;z-index:5}
+.banner.show{transform:none}
+.banner .ic{width:36px;height:36px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 16px var(--display);flex:none}
+.banner .bt{font-weight:700;font-size:13px}
+.banner .bm{font-size:13px}
+.toast{position:absolute;left:50%;bottom:86px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--surface);padding:9px 14px;border-radius:12px;font-size:13px;font-weight:600;transition:.25s;pointer-events:none;width:max-content;max-width:90%;text-align:center;z-index:5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.banner,.toast,.sw::after{transition:none}}
+
+/* Carte */
+.map{border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;background:var(--map-land)}
+.map svg{display:block;width:100%;height:auto}
+.ml{font:700 22px var(--display);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:var(--map-land);stroke-width:5px;pointer-events:none}
+.ml.s{font-size:16px;font-weight:600}
+.ml.city{font:600 16px var(--body);fill:var(--muted)}
+.here{position:absolute;left:8px;top:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:12px;font-weight:600}
+.zpanel{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+a.btn{text-decoration:none;text-align:center;display:block}
+.dot{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
+.zlist{display:flex;flex-wrap:wrap;gap:6px}
+.zlist button,.zlist span.z{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:6px 10px 6px 8px;font:600 12px var(--body);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.zlist span.z{cursor:default}
+.zlist button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tabs button{font-size:10.5px}
+
+/* PDF modal */
+.overlay{position:fixed;inset:0;background:rgba(5,15,20,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.sheet{background:#fff;color:#16222b;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:6px;padding:28px 26px;box-shadow:0 30px 60px rgba(0,0,0,.4);font-family:var(--body)}
+.sheet h4{font-family:var(--display);font-size:20px;margin:0}
+.sheet .meta{font-size:12px;color:#5d6c77;margin:4px 0 16px}
+.sheet table th{background:#f1f4f6;color:#5d6c77}
+.sheet table td,.sheet table th{border-color:#dbe2e7}
+.sheet tr.foot td{background:#f1f4f6}
+.sheet td.cut{color:#b45309}
+.sheet .tablebox{border-color:#dbe2e7;margin-bottom:14px}
+.sheet h5{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:12px 0 6px;color:#5d6c77}
+.sheet .bar{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.sheet .btn{background:#fff;color:#16222b;border-color:#dbe2e7}
+.sheet .btn.primary{background:#0f3d4c;color:#fff;border-color:#0f3d4c;padding:10px 14px;font-size:14px}
+</style>
+
+<div class="wrap">
+  <section class="intro">
+    <div class="eyebrow">Maquette cliquable · iOS et Android</div>
+    <h1>Courses Chauffeurs</h1>
+    <p>Essayez l'application comme si vous l'aviez dans la main. Choisissez une vue, puis touchez les onglets en bas du téléphone.</p>
+    <div class="role" role="group" aria-label="Type de compte">
+      <button id="r-driver" data-role="driver" aria-pressed="true">Vue chauffeur</button>
+      <button id="r-manager" data-role="manager" aria-pressed="false">Vue gestionnaire</button>
+    </div>
+    <ul class="legend" id="legend"></ul>
+    <p class="note-ex">Les chauffeurs, montants et notes sont des exemples. Rien n'est enregistré : recharger la page remet la maquette à zéro. Le bouton PDF montre un aperçu du document.</p>
+  </section>
+
+  <div class="phone" id="phone" aria-label="Aperçu du téléphone">
+    <div class="banner" id="banner" role="status" aria-live="polite"><div class="ic">C</div><div><div class="bt" id="bannerT"></div><div class="bm" id="bannerM"></div></div></div>
+    <div class="status"><span id="clock">9:41</span><span>5G ▪▪▪</span></div>
+    <header class="apphead"><div class="who" id="who"></div><h2 id="title"></h2></header>
+    <main class="screen" id="screen"></main>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<div id="modal"></div>
+
+<script>
+const TYPES=[
+  {id:'comptant',label:'Comptant',ded:false},{id:'interac',label:'Interac',ded:false},
+  {id:'gouv',label:'Coupon gouv.',full:'Coupon gouvernement',ded:true},{id:'loyal',label:'Coupon Loyal',ded:false},
+  {id:'poste',label:'Postes Canada',ded:true},{id:'sto',label:'STO',ded:false},
+  {id:'tal',label:'TAL',ded:true},{id:'tad',label:'TAD',ded:true}];
+const T=Object.fromEntries(TYPES.map(t=>[t.id,t]));
+const money=n=>new Intl.NumberFormat('fr-CA',{style:'currency',currency:'CAD'}).format(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fdate=(d,o)=>d.toLocaleDateString('fr-CA',o);
+const ftime=d=>d.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'});
+
+function mondayOf(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+const NOW=new Date(), MON=mondayOf(NOW);
+function weekRange(off){const s=new Date(MON);s.setDate(s.getDate()-7*off);const e=new Date(s);e.setDate(e.getDate()+6);e.setHours(23,59,59,999);return [s,e]}
+const WEEKS=['Cette semaine','Semaine dernière','Il y a 2 semaines'];
+function weekLabel(off){const [s,e]=weekRange(off);return `Lun. ${fdate(s,{day:'numeric',month:'short'})} → dim. ${fdate(e,{day:'numeric',month:'short'})} à minuit`}
+
+// Données d'exemple
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const drivers=[{id:1,name:'Samir B.',tel:'819-555-0142',actif:true,service:true},{id:2,name:'Luc T.',tel:'819-555-0177',actif:true,service:true},{id:3,name:'Nadia R.',tel:'819-555-0190',actif:true,service:false}];
+const weights=['interac','interac','comptant','comptant','tad','tad','tal','gouv','poste','loyal','sto'];
+let courses=[],cid=1;
+drivers.forEach(d=>{for(let w=0;w<3;w++){const [s]=weekRange(w);for(let day=0;day<7;day++){const dt=new Date(s);dt.setDate(dt.getDate()+day);if(dt>NOW)continue;const n=3+Math.floor(rnd()*5);for(let i=0;i<n;i++){const t=new Date(dt);t.setHours(7+Math.floor(rnd()*14),Math.floor(rnd()*60));if(t>NOW)continue;courses.push({id:cid++,driver:d.id,amount:Math.round((9+rnd()*48)*4)/4,type:weights[Math.floor(rnd()*weights.length)],at:t})}}}});
+// Carte Loyal (tracé approximatif d'après la carte My Maps du gestionnaire)
+const LOYAL=[
+ {name:'Zone 50',c:'#66706f',p:[[475,125],[610,70],[670,70],[795,200],[740,322],[490,335]]},
+ {name:'Zone 45',c:'#a0522d',p:[[402,190],[475,190],[590,290],[505,300],[503,458],[440,455],[402,440]]},
+ {name:'Zone 1',c:'#d9c22e',p:[[507,405],[575,395],[585,512],[510,517]]},
+ {name:'Zone 3',c:'#9a9a3a',p:[[575,395],[645,385],[648,527],[585,535],[585,512]]},
+ {name:'Zone 4',c:'#1fa5a5',p:[[645,385],[650,330],[760,325],[805,420],[820,500],[648,527]]},
+ {name:'Zone 5',c:'#6fa83a',p:[[440,465],[503,460],[510,517],[495,548],[460,540],[440,510]]},
+ {name:'Zone 2',c:'#c2185b',p:[[510,517],[585,512],[585,535],[560,575],[515,582],[495,548]]},
+ {name:'Zone 12',c:'#3d8fd6',p:[[402,500],[440,510],[460,540],[495,548],[515,582],[500,578],[470,605],[402,600]]},
+ {name:'Zone 14',c:'#174ea6',p:[[415,608],[470,605],[512,575],[495,640],[455,640],[440,618],[415,620]]},
+ {name:'Zone 11',c:'#1b7f4a',p:[[512,575],[552,580],[522,665],[432,680],[425,645],[495,640]]}];
+const PAL=['#e07a1f','#8e44ad','#d81b60','#00897b','#5e35b1','#6d4c41'];
+const sq=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const zones={
+ 1:[{name:'Hôpital de Hull',c:PAL[0],p:sq(452,556,30,26)},{name:'Aéroport',c:PAL[1],p:sq(700,452,44,30)},{name:'Centre-ville',c:PAL[2],p:sq(520,588,40,32)}],
+ 2:[{name:'Gatineau-Est',c:PAL[0],p:sq(655,468,50,32)},{name:'Casino',c:PAL[1],p:sq(486,530,28,24)},{name:'Aylmer',c:PAL[2],p:sq(404,520,24,28)}],
+ 3:[{name:'Plateau',c:PAL[0],p:sq(442,470,30,26)},{name:'Université',c:PAL[1],p:sq(520,600,28,22)},{name:'Hôpital de Gatineau',c:PAL[2],p:sq(600,468,28,24)}]};
+const POS=[[545,470],[612,450],[470,625],[640,612]];
+const carPos={2:[700,470],3:[470,625]};
+let lastSeen=new Date();
+function carOf(d){if(d.id===ME)return POS[S.pos];return carPos[d.id]||(carPos[d.id]=[560,500])}
+const centroid=p=>[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];
+const toLL=([x,y])=>[+(45.477-(y-525)*0.00038).toFixed(5),+(-75.70+(x-530)*0.00058).toFixed(5)];
+function inPoly([x,y],p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function nearestOnPoly(q,p){let best=p[0],bd=1e18;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1];let t=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1);t=Math.max(0,Math.min(1,t));const c=[a[0]+t*dx,a[1]+t*dy],d=(c[0]-q[0])**2+(c[1]-q[1])**2;if(d<bd){bd=d;best=c}}
+  const ce=centroid(p),v=[ce[0]-best[0],ce[1]-best[1]],L=Math.hypot(v[0],v[1])||1;return [best[0]+v[0]/L*4,best[1]+v[1]/L*4]}
+function km(a,b){const [la1,lo1]=toLL(a),[la2,lo2]=toLL(b),r=Math.PI/180,h=Math.sin((la2-la1)*r/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2;return (2*6371*Math.asin(Math.sqrt(h))).toFixed(1).replace('.',',')}
+const gUrl=q=>{const [a,b]=toLL(q);return `https://www.google.com/maps/dir/?api=1&destination=${a},${b}&travelmode=driving`};
+const wUrl=q=>{const [a,b]=toLL(q);return `https://waze.com/ul?ll=${a},${b}&navigate=yes`};
+function whereAmI(list,pos){const z=list.slice().reverse().find(z=>inPoly(pos,z.p));return z?z.name:null}
+function mapSVG(list,o){
+ const loyal=list===LOYAL;
+ const poly=(z,act,faint)=>{const s=o.sel===z.name;return `<polygon points="${z.p.map(q=>q.join(',')).join(' ')}" fill="${z.c}" fill-opacity="${faint?0:(s?.5:.28)}" stroke="${s?'var(--ink)':z.c}" stroke-width="${faint?1.5:(s?4:2)}" ${faint?'stroke-dasharray="6 5" stroke-opacity=".6"':''} ${act?`data-a="selZone" data-z="${esc(z.name)}" style="cursor:pointer"`:''}/>`};
+ return `<svg id="mapsvg" viewBox="400 60 560 645" role="img" aria-label="Carte des zones" ${o.draw?'style="cursor:crosshair"':''}>
+ <rect x="400" y="60" width="560" height="645" fill="var(--map-land)"/>
+ <path d="M400,705 C430,660 455,620 485,600 C520,575 560,560 600,548 C650,535 700,525 760,515 C820,505 880,470 960,445" fill="none" stroke="var(--map-water)" stroke-width="16" stroke-linecap="round"/>
+ <text class="ml city" x="905" y="395">Angers</text><text class="ml city" x="600" y="690">Ottawa</text><text class="ml city" x="890" y="590">Orléans</text><text class="ml city" x="880" y="320">L'Ange-Gardien</text>
+ ${(o.ref||[]).map(z=>poly(z,false,true)).join('')}
+ ${list.map(z=>poly(z,o.act&&!o.draw,false)).join('')}
+ ${list.map(z=>{const [cx,cy]=centroid(z.p);return `<text class="ml${loyal?'':' s'}" x="${cx}" y="${cy}">${esc(loyal?z.name.replace('Zone ',''):z.name)}</text>`}).join('')}
+ ${loyal?'<circle cx="495" cy="640" r="6" fill="var(--ink)"/><text class="ml s" x="540" y="652">Point 17</text>':''}
+ ${o.pos?`<circle cx="${o.pos[0]}" cy="${o.pos[1]}" r="20" fill="#1a73e8" fill-opacity=".22"/><circle cx="${o.pos[0]}" cy="${o.pos[1]}" r="9" fill="#1a73e8" stroke="#fff" stroke-width="3"/>`:''}
+ ${(o.cars||[]).map(c=>`<g><circle cx="${c.p[0]}" cy="${c.p[1]}" r="17" fill="var(--brand)" stroke="#fff" stroke-width="3"/><text x="${c.p[0]}" y="${c.p[1]+1}" text-anchor="middle" dominant-baseline="middle" style="font:700 14px var(--display);fill:var(--brand-ink)">${esc(c.ini)}</text><text class="ml s" x="${c.p[0]}" y="${c.p[1]-30}">${esc(c.name)}</text></g>`).join('')}
+ ${o.draw&&o.pts.length?`<polygon points="${o.pts.map(q=>q.join(',')).join(' ')}" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="3" stroke-dasharray="8 5"/>${o.pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/>`).join('')}`:''}
+ </svg>`}
+let notes=[
+ {id:1,driver:1,time:'07:15',zone:'Hôpital de Hull',text:'Changement de quart des infirmières, sortie principale.',repeat:'Lun. au ven.'},
+ {id:2,driver:1,time:'15:00',zone:'Centre-ville',text:'Sortie des bureaux, se placer rue Laurier.',repeat:'Tous les jours'},
+ {id:3,driver:1,time:'22:30',zone:'Aéroport',text:'Arrivée du dernier vol de Toronto.',repeat:'Tous les vendredis'},
+ {id:4,driver:2,time:'23:00',zone:'Casino',text:'Fermeture des spectacles.',repeat:'Ven. et sam.'},
+ {id:5,driver:3,time:'08:00',zone:'Université',text:'Début des cours, entrée nord.',repeat:'Lun. au ven.'}];
+let messages=[{id:1,to:'all',text:'Forte demande à l\'Aéroport ce soir vers 17 h. Plusieurs vols arrivent.',at:new Date(NOW.getTime()-3*3600e3),sched:null,read:false},
+ {id:2,to:1,text:'Samir, n\'oublie pas d\'entrer les coupons Postes Canada de mardi.',at:new Date(NOW.getTime()-26*3600e3),sched:null,read:true}];
+let prefs={notif:true,avance:'10',mode:'Son et vibration'};
+let feedback=[
+ {id:1,driver:2,cat:'Idée',text:'Ce serait pratique d\'avoir un bouton pour répéter la dernière course (même montant, même type).',at:new Date(NOW.getTime()-50*3600e3),status:'Nouveau'},
+ {id:2,driver:1,cat:'Problème',text:'Le soir, l\'écran est trop clair. Un mode sombre serait mieux.',at:new Date(NOW.getTime()-5*24*3600e3),status:'Fait'},
+ {id:3,driver:3,cat:'Idée',text:'Ajouter la zone de la gare dans la carte Loyal.',at:new Date(NOW.getTime()-8*3600e3),status:'Nouveau'}];
+const FB_STATUS={Nouveau:'var(--warn)',Lu:'var(--muted)',Fait:'var(--ok)'};
+
+const S={role:'driver',dTab:'course',mTab:'equipe',amount:'',type:null,editId:null,view:'brut',week:0,mDriver:'all',mView:'brut',mWeek:0,confirm:null,sendWhen:'now',fbCat:'Idée',mapMode:'loyal',sel:null,draw:false,drawPts:[],pos:0,mMap:'loyal',mMapMode:'live'};
+const ME=1;
+
+function summarize(list){const by={};TYPES.forEach(t=>by[t.id]={n:0,brut:0});list.forEach(c=>{by[c.type].n++;by[c.type].brut+=c.amount});
+  let brut=0,cut=0;TYPES.forEach(t=>{const r=by[t.id];r.cut=t.ded?r.brut*0.10:0;r.net=r.brut-r.cut;brut+=r.brut;cut+=r.cut});
+  return {by,brut,cut,net:brut-cut,n:list.length}}
+function coursesOf(driver,off){const [s,e]=weekRange(off);return courses.filter(c=>(driver==='all'||c.driver===driver)&&c.at>=s&&c.at<=e)}
+
+function tableHTML(sum,view){
+  const rows=TYPES.filter(t=>sum.by[t.id].n>0);
+  if(!rows.length)return '<div class="empty">Aucune course pour cette semaine.</div>';
+  if(view==='brut')return `<div class="tablebox"><table><thead><tr><th>Type</th><th>Courses</th><th>Total</th></tr></thead><tbody>
+   ${rows.map(t=>`<tr><td>${t.full||t.label}</td><td>${sum.by[t.id].n}</td><td>${money(sum.by[t.id].brut)}</td></tr>`).join('')}
+   <tr class="foot"><td>Total brut</td><td>${sum.n}</td><td>${money(sum.brut)}</td></tr></tbody></table></div>`;
+  return `<div class="tablebox"><table><thead><tr><th>Type</th><th>Brut</th><th>−10 %</th><th>Net</th></tr></thead><tbody>
+   ${rows.map(t=>{const r=sum.by[t.id];return `<tr><td>${t.full||t.label}</td><td>${money(r.brut)}</td><td class="${t.ded?'cut':''}">${t.ded?'−'+money(r.cut):'—'}</td><td>${money(r.net)}</td></tr>`}).join('')}
+   <tr class="foot"><td>Total</td><td>${money(sum.brut)}</td><td class="cut">−${money(sum.cut)}</td><td>${money(sum.net)}</td></tr></tbody></table></div>`}
+
+const IC={
+ plus:'<path d="M12 5v14M5 12h14"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',note:'<path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="8"/>',
+ msg:'<path d="M4 5h16v11H8l-4 4z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.4H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/>',
+ send:'<path d="M3 11l18-8-8 18-2-8z"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
+const D_TABS=[['course','Course','plus'],['semaine','Semaine','chart'],['carte','Carte','map'],['notes','Notes','note'],['messages','Messages','msg'],['reglages','Réglages','gear']];
+const M_TABS=[['equipe','Équipe','team'],['sommaires','Sommaires','chart'],['carte','Cartes','map'],['notes','Notes','note'],['envoyer','Envoyer','send'],['avis','Avis','star']];
+const D_TITLES={course:'Nouvelle course',semaine:'Mon sommaire',carte:'Carte des zones',notes:'Mes notes',messages:'Messages',reglages:'Réglages'};
+const M_TITLES={equipe:'Chauffeurs',sommaires:'Sommaires',carte:'Cartes des zones',notes:'Notes des chauffeurs',envoyer:'Envoyer un message',avis:'Commentaires des chauffeurs'};
+
+const $=id=>document.getElementById(id);
+function myMsgs(){return messages.filter(m=>(m.to==='all'||m.to===ME)&&!m.sched)}
+
+function render(){
+  document.querySelectorAll('.role button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===S.role));
+  const dr=S.role==='driver', tabs=dr?D_TABS:M_TABS, cur=dr?S.dTab:S.mTab;
+  $('tabs').style.gridTemplateColumns=`repeat(${tabs.length},1fr)`;
+  const unread=myMsgs().filter(m=>!m.read).length,newFb=feedback.filter(f=>f.status==='Nouveau').length;
+  $('tabs').innerHTML=tabs.map(([id,l,ic])=>`<button data-tab="${id}" aria-current="${id===cur}"><svg viewBox="0 0 24 24">${IC[ic]}</svg>${l}${dr&&id==='messages'&&unread?`<span class="badge">${unread}</span>`:''}${!dr&&id==='avis'&&newFb?`<span class="badge">${newFb}</span>`:''}</button>`).join('');
+  $('title').textContent=(dr?D_TITLES:M_TITLES)[cur];
+  if(dr){const s=summarize(coursesOf(ME,0));$('who').textContent=`Samir B. · cette semaine ${money(s.brut)}`}
+  else $('who').textContent='Compte gestionnaire · visible par vous seulement';
+  $('legend').innerHTML=dr?
+   `<li><b>Course</b><span>Passer « En service » ou « Hors service », puis entrer le montant et le type de paiement en 2 touches.</span></li>
+    <li><b>Semaine</b><span>Total brut et total net (−10 %), lundi à dimanche minuit, avec PDF.</span></li>
+    <li><b>Carte</b><span>La carte Loyal par défaut ou sa propre carte. « Y aller » ouvre Google Maps ou Waze vers l'entrée la plus proche de la zone.</span></li>
+    <li><b>Notes</b><span>Rappels « telle heure, telle zone » avec notification.</span></li>
+    <li><b>Messages</b><span>Les notifications envoyées par le gestionnaire.</span></li>
+    <li><b>Réglages</b><span>Ses propres zones, ses notifications, et un formulaire pour proposer une amélioration de l'application.</span></li>`:
+   `<li><b>Équipe</b><span>Ajouter, désactiver et suivre chaque chauffeur.</span></li>
+    <li><b>Sommaires</b><span>Brut et net par chauffeur ou pour tous, corriger une course, PDF.</span></li>
+    <li><b>Cartes</b><span>Les voitures en service en direct sur la carte, la carte Loyal, et la carte personnelle de chaque chauffeur.</span></li>
+    <li><b>Notes</b><span>Voir les zones et les notes de chaque chauffeur.</span></li>
+    <li><b>Envoyer</b><span>Notifier un chauffeur ou tous, tout de suite ou à une heure fixée.</span></li>
+    <li><b>Avis</b><span>Lire les commentaires des chauffeurs pour améliorer l'application.</span></li>`;
+  $('screen').innerHTML=dr?({course:vCourse,semaine:vSemaine,carte:vCarte,notes:vNotes,messages:vMessages,reglages:vReglages}[cur])():({equipe:vEquipe,sommaires:vSommaires,carte:vMCarte,notes:vMNotes,envoyer:vEnvoyer,avis:vAvis}[cur])();
+}
+
+function vAvis(){
+  const list=feedback.slice().sort((a,b)=>b.at-a.at);
+  return `<div class="small muted">Les chauffeurs envoient leurs idées et les problèmes rencontrés depuis Réglages. Ils voient si leur commentaire a été lu ou réalisé.</div>
+  ${list.length?list.map(f=>`<div class="msg"><div class="h"><span>${esc(drivers.find(d=>d.id===f.driver).name)} · ${esc(f.cat)}</span><span>${fdate(f.at,{day:'numeric',month:'short'})}</span></div><div>${esc(f.text)}</div>
+   <div class="row"><span class="chip" style="color:${FB_STATUS[f.status]};border-color:${FB_STATUS[f.status]}">${f.status}</span><span class="grow"></span>
+   ${f.status==='Nouveau'?`<button class="btn sm" data-a="fbStatus" data-id="${f.id}" data-s="Lu">Marquer comme lu</button>`:''}
+   ${f.status!=='Fait'?`<button class="btn sm" data-a="fbStatus" data-id="${f.id}" data-s="Fait">Réalisé</button>`:''}</div></div>`).join(''):'<div class="empty">Aucun commentaire pour le moment.</div>'}`}
+
+function vCarte(){
+  const mine=S.mapMode==='mine',list=mine?zones[ME]:LOYAL,pos=POS[S.pos],here=whereAmI(LOYAL,pos),myHere=whereAmI(zones[ME],pos);
+  const sel=list.find(z=>z.name===S.sel);let panel='';
+  if(S.draw){const n=S.drawPts.length;panel=`<div class="zpanel"><b>Dessin d'une zone</b><div class="small muted">Touchez la carte pour placer les coins de la zone (au moins 3). Points placés : ${n}</div>
+    <div class="row"><button class="btn sm" data-a="undoPt" ${n?'':'disabled'}>Retirer le dernier point</button><button class="btn sm ghost" data-a="cancelDraw">Annuler</button></div>
+    <form id="zoneDrawForm" class="row"><input id="zdName" placeholder="Nom de la zone" aria-label="Nom de la zone" required style="flex:1;min-width:0"><button class="btn" type="submit" ${n<3?'disabled':''}>Enregistrer</button></form></div>`}
+  else if(sel){const inside=inPoly(pos,sel.p),tgt=inside?null:nearestOnPoly(pos,sel.p);
+    panel=`<div class="zpanel"><div class="row"><span class="dot" style="background:${sel.c}"></span><b class="grow">${esc(sel.name)}</b><button class="btn sm ghost" data-a="selZone" data-z="">Fermer</button></div>
+    ${inside?'<div class="small muted">Vous êtes déjà dans cette zone.</div>':`<div class="small muted">Entrée la plus proche de la zone : environ ${km(pos,tgt)} km à vol d'oiseau. Google Maps ou Waze calcule le trajet le plus rapide.</div>
+    <div class="go"><a class="btn primary" style="padding:11px;font-size:14px" href="${gUrl(tgt)}" target="_blank" rel="noopener">Y aller · Google Maps</a><a class="btn" style="padding:11px" href="${wUrl(tgt)}" target="_blank" rel="noopener">Y aller · Waze</a></div>`}
+    ${mine?'<button class="btn sm ghost danger" data-a="delMyZone">Supprimer cette zone</button>':''}</div>`}
+  return `<div class="seg" role="group" aria-label="Carte affichée"><button data-a="mapMode" data-m="loyal" aria-pressed="${!mine}">Carte Loyal</button><button data-a="mapMode" data-m="mine" aria-pressed="${mine}">Ma carte</button></div>
+  <div class="map">${mapSVG(list,{ref:mine?LOYAL:null,sel:S.sel,draw:S.draw,pts:S.drawPts,pos,act:true})}<div class="here">${mine?(myHere?'Vous êtes dans : '+esc(myHere):'Hors de vos zones'):(here?'Vous êtes dans : '+here:'Hors des zones Loyal')}</div></div>
+  <div class="row small muted"><span class="grow">${mine?'Votre carte personnelle. Le gestionnaire peut la voir.':'Carte par défaut, préparée par le gestionnaire.'}</span><button class="btn sm ghost" data-a="movePos">Changer ma position (démo)</button></div>
+  ${panel}
+  ${S.draw?'':(list.length?`<div class="zlist">${list.map(z=>`<button data-a="selZone" data-z="${esc(z.name)}" aria-pressed="${S.sel===z.name}"><span class="dot" style="background:${z.c}"></span>${esc(z.name)}</button>`).join('')}</div>`:'<div class="empty">Votre carte est vide. Dessinez votre première zone.</div>')}
+  ${mine&&!S.draw?'<button class="btn amber" data-a="startDraw">Dessiner une nouvelle zone</button>':''}
+  ${!S.draw&&!sel?'<div class="small muted">Touchez une zone sur la carte ou dans la liste pour voir le bouton « Y aller ».</div>':''}`}
+
+function vMCarte(){
+  const seg=`<div class="seg" role="group" aria-label="Affichage"><button data-a="mMapMode" data-m="live" aria-pressed="${S.mMapMode==='live'}">Voitures en direct</button><button data-a="mMapMode" data-m="zones" aria-pressed="${S.mMapMode==='zones'}">Cartes des zones</button></div>`;
+  if(S.mMapMode==='live'){
+    const act=drivers.filter(d=>d.actif),on=act.filter(d=>d.service),cars=on.map(d=>({p:carOf(d),name:d.name,ini:d.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}));
+    return `${seg}<div class="map">${mapSVG(LOYAL,{cars})}<div class="here"><span class="dot" style="background:var(--ok);border-radius:50%"></span> En direct · ${on.length} en service</div></div>
+    <div class="list">${act.map(d=>{const z=d.service?whereAmI(LOYAL,carOf(d)):null;return `<div class="item"><div class="grow"><b>${esc(d.name)}</b><div class="small muted">${d.service?(z?'Dans la '+z.toLowerCase():'Hors des zones Loyal')+' · mis à jour à '+ftime(lastSeen):'Position non partagée'}</div></div><span class="chip" style="${d.service?'color:var(--ok);border-color:var(--ok)':''}">${d.service?'En service':'Hors service'}</span></div>`}).join('')}</div>
+    <div class="small muted">Seuls les chauffeurs <b>en service</b> apparaissent sur la carte. Le chauffeur active « En service » au début de son quart et le désactive à la fin : sa position n'est plus partagée.</div>`}
+  const id=S.mMap,list=id==='loyal'?LOYAL:zones[id];
+  return `${seg}<div class="field"><label for="mMap">Carte affichée</label><select id="mMap"><option value="loyal">Carte Loyal (par défaut pour tous)</option>${drivers.map(d=>`<option value="${d.id}" ${id===d.id?'selected':''}>Carte de ${esc(d.name)} (${zones[d.id].length} zones)</option>`).join('')}</select></div>
+  <div class="map">${mapSVG(list,{ref:id==='loyal'?null:LOYAL,sel:null})}</div>
+  ${list.length?`<div class="zlist">${list.map(z=>`<span class="z"><span class="dot" style="background:${z.c}"></span>${esc(z.name)}</span>`).join('')}</div>`:'<div class="empty">Ce chauffeur n\'a pas encore dessiné de zone.</div>'}
+  ${id==='loyal'?'<button class="btn amber" data-a="kml">Mettre à jour à partir de My Maps (KML)</button><div class="small muted">Dans My Maps : menu ⋮ → Exporter au format KML/KMZ. Tous les chauffeurs reçoivent la nouvelle carte. Le tracé de cette maquette est approximatif.</div>':'<div class="small muted">Carte créée par le chauffeur. Vous pouvez la consulter ; lui seul peut la modifier. Les pointillés montrent la carte Loyal.</div>'}`}
+
+function vCourse(){
+  const today=courses.filter(c=>c.driver===ME&&c.at.toDateString()===NOW.toDateString()).sort((a,b)=>b.at-a.at);
+  const ok=parseFloat(S.amount.replace(',','.'))>0&&S.type;
+  const me=drivers.find(d=>d.id===ME);
+  return `<div class="toggle" style="border-color:${me.service?'var(--ok)':'var(--line)'}"><div><b>${me.service?'En service':'Hors service'}</b><div class="small muted">${me.service?'Votre position est partagée avec le gestionnaire.':'Votre position n\'est pas partagée.'}</div></div><button class="sw" role="switch" aria-checked="${me.service}" data-a="service" aria-label="En service"></button></div>
+  ${S.editId?`<div class="editing"><span>Modification d'une course</span><button class="btn sm ghost" data-a="cancelEdit">Annuler</button></div>`:''}
+  <div class="amount"><span class="l">Montant</span><span class="v">${S.amount||'0'} $</span></div>
+  <div class="types" role="group" aria-label="Type de paiement">${TYPES.map(t=>`<button data-a="type" data-id="${t.id}" aria-pressed="${S.type===t.id}">${t.label}</button>`).join('')}</div>
+  <div class="keypad">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k=>`<button data-a="key" data-k="${k}" aria-label="${k==='⌫'?'Effacer':k}">${k}</button>`).join('')}</div>
+  <button class="btn primary" data-a="save" ${ok?'':'disabled'}>${S.editId?'Enregistrer la modification':'Enregistrer la course'}</button>
+  <h3>Aujourd'hui <span class="muted small">· ${today.length} courses · ${money(today.reduce((a,c)=>a+c.amount,0))}</span></h3>
+  ${today.length?`<div class="list">${today.map(c=>`<div class="item"><span class="num muted small">${ftime(c.at)}</span><span class="grow"><span class="chip ${T[c.type].ded?'cut':''}">${T[c.type].label}</span></span><b class="num">${money(c.amount)}</b>
+   <button class="btn sm ghost" data-a="edit" data-id="${c.id}">Modifier</button>
+   <button class="btn sm ghost danger" data-a="del" data-id="${c.id}">${S.confirm===c.id?'Confirmer':'Suppr.'}</button></div>`).join('')}</div>`:'<div class="empty">Aucune course aujourd\'hui.</div>'}`}
+
+function sommaireBlock(driver,off,view,prefix){
+  const sum=summarize(coursesOf(driver,off));
+  return `<div class="weeks">${WEEKS.map((w,i)=>`<button data-a="${prefix}week" data-w="${i}" aria-pressed="${i===off}">${w}</button>`).join('')}</div>
+  <div class="small muted">${weekLabel(off)}${off===0?' · semaine en cours':' · fermée'}</div>
+  <div class="seg" role="group" aria-label="Type de sommaire"><button data-a="${prefix}view" data-v="brut" aria-pressed="${view==='brut'}">Total brut</button><button data-a="${prefix}view" data-v="net" aria-pressed="${view==='net'}">Total net (−10 %)</button></div>
+  <div class="total"><div><div class="l">${view==='brut'?'Total brut':'Total net à recevoir'}</div><div class="v">${money(view==='brut'?sum.brut:sum.net)}</div></div><div class="l" style="text-align:right">${sum.n} courses${view==='net'?`<br>Déduction : −${money(sum.cut)}`:''}</div></div>
+  ${tableHTML(sum,view)}
+  ${view==='net'?'<div class="small muted">Déduction de 10 % sur TAD, TAL, Coupons gouvernement et Postes Canada. Aucune déduction sur Comptant, Interac, Coupon Loyal et STO.</div>':''}
+  <button class="btn amber" data-a="pdf" data-d="${driver}" data-w="${off}">Exporter le sommaire en PDF</button>`}
+function vSemaine(){return sommaireBlock(ME,S.week,S.view,'d')}
+
+function vNotes(){
+  const mine=notes.filter(n=>n.driver===ME).sort((a,b)=>a.time.localeCompare(b.time));
+  return `${mine.length?mine.map(n=>`<div class="note"><div class="t num">${n.time.replace(':',' h ')}</div><div><span class="chip">${esc(n.zone)}</span> <span class="small muted">${esc(n.repeat)}</span></div><div>${esc(n.text)}</div>
+   <div class="acts"><button class="btn sm" data-a="testNote" data-id="${n.id}">Tester l'alerte</button><button class="btn sm ghost danger" data-a="delNote" data-id="${n.id}">Supprimer</button></div></div>`).join(''):'<div class="empty">Aucune note. Ajoutez-en une ci-dessous.</div>'}
+  <h3>Nouvelle note</h3>
+  <form id="noteForm" class="field" style="gap:10px">
+   <div class="row"><div class="field grow"><label for="nTime">Heure</label><input id="nTime" type="time" value="17:00" required></div>
+   <div class="field grow"><label for="nZone">Zone</label><select id="nZone"><optgroup label="Carte Loyal">${LOYAL.map(z=>`<option>${z.name}</option>`).join('')}</optgroup>${zones[ME].length?`<optgroup label="Ma carte">${zones[ME].map(z=>`<option>${esc(z.name)}</option>`).join('')}</optgroup>`:''}</select></div></div>
+   <div class="field"><label for="nRep">Répétition</label><select id="nRep"><option>Une seule fois</option><option>Tous les jours</option><option>Lun. au ven.</option><option>Ven. et sam.</option><option>Tous les vendredis</option></select></div>
+   <div class="field"><label for="nText">Note</label><textarea id="nText" placeholder="Ex. : sortie du match, se placer près de l'entrée B" required></textarea></div>
+   <button class="btn primary" type="submit">Ajouter la note</button></form>
+  <div class="small muted">Vous recevrez une notification ${prefs.avance==='0'?'à l\'heure prévue':prefs.avance+' min avant l\'heure prévue'}. Changez cela dans Réglages.</div>`}
+
+function vMessages(){
+  const list=myMsgs().sort((a,b)=>b.at-a.at);
+  setTimeout(()=>{list.forEach(m=>m.read=true)},0);
+  return list.length?list.map(m=>`<div class="msg"><div class="h"><span>${m.to==='all'?'Gestionnaire → tous les chauffeurs':'Gestionnaire → vous'}</span><span>${fdate(m.at,{weekday:'short'})} ${ftime(m.at)}</span></div><div>${esc(m.text)}</div></div>`).join(''):'<div class="empty">Aucun message du gestionnaire.</div>'}
+
+function vReglages(){
+  return `<h3>Ma carte</h3><div class="small muted">Vos zones sont sur votre carte personnelle. Le gestionnaire peut les voir. La carte Loyal reste disponible par défaut.</div>
+  <div class="zones">${zones[ME].map((z,i)=>`<span class="chip"><span class="dot" style="background:${z.c}"></span>${esc(z.name)}<button data-a="delZone" data-i="${i}" aria-label="Retirer ${esc(z.name)}">×</button></span>`).join('')}</div>
+  <button class="btn" data-a="goDraw">Dessiner une zone sur ma carte</button>
+  <h3>Notifications</h3>
+  <div class="toggle"><div><b>Recevoir les notifications</b><div class="small muted">Notes et messages du gestionnaire</div></div><button class="sw" role="switch" aria-checked="${prefs.notif}" data-a="notif" aria-label="Recevoir les notifications"></button></div>
+  <div class="field"><label for="pAv">Me prévenir</label><select id="pAv" data-pref="avance">${[['0','À l\'heure prévue'],['5','5 min avant'],['10','10 min avant'],['15','15 min avant']].map(([v,l])=>`<option value="${v}" ${prefs.avance===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="field"><label>Type d'alerte</label><div class="seg" role="group" aria-label="Type d'alerte">${['Son','Vibration','Son et vibration'].map(m=>`<button data-a="mode" data-m="${m}" aria-pressed="${prefs.mode===m}">${m}</button>`).join('')}</div></div>
+  <h3>Améliorer l'application</h3>
+  <div class="small muted">Une idée, un problème, une suggestion ? Votre commentaire est envoyé au gestionnaire.</div>
+  <form id="fbForm" class="field" style="gap:10px">
+   <div class="seg" role="group" aria-label="Type de commentaire">${['Idée','Problème','Autre'].map(c=>`<button type="button" data-a="fbCat" data-c="${c}" aria-pressed="${S.fbCat===c}">${c}</button>`).join('')}</div>
+   <textarea id="fbText" aria-label="Votre commentaire" placeholder="Ex. : ajouter un bouton pour répéter la dernière course" required></textarea>
+   <button class="btn primary" type="submit">Envoyer mon commentaire</button></form>
+  ${feedback.filter(f=>f.driver===ME).length?`<div class="list">${feedback.filter(f=>f.driver===ME).sort((a,b)=>b.at-a.at).map(f=>`<div class="item"><div class="grow"><div class="small muted">${esc(f.cat)} · ${fdate(f.at,{day:'numeric',month:'short'})}</div><div class="small">${esc(f.text)}</div></div><span class="chip" style="color:${FB_STATUS[f.status]};border-color:${FB_STATUS[f.status]}">${f.status==='Nouveau'?'Envoyé':f.status}</span></div>`).join('')}</div>`:''}
+  <h3>Compte</h3>
+  <div class="toggle"><div><b>Samir B.</b><div class="small muted">Connecté · reste connecté sur ce téléphone</div></div><span class="chip" style="color:var(--ok);border-color:var(--ok)">Actif</span></div>`}
+
+function vEquipe(){
+  return `<div class="list">${drivers.map(d=>{const s=summarize(coursesOf(d.id,0));return `<div class="item"><div class="grow"><b>${esc(d.name)}</b> ${d.actif?'':'<span class="chip">Désactivé</span>'}<div class="small muted num">${s.n} courses · brut ${money(s.brut)} · net ${money(s.net)}</div></div>
+   <button class="btn sm" data-a="seeDriver" data-id="${d.id}">Voir</button><button class="btn sm ghost" data-a="toggleDriver" data-id="${d.id}">${d.actif?'Désactiver':'Activer'}</button></div>`}).join('')}</div>
+  <div class="total"><div><div class="l">Tous les chauffeurs · cette semaine</div><div class="v">${money(summarize(coursesOf('all',0)).brut)}</div></div><div class="l" style="text-align:right">Net<br><b class="num" style="color:var(--ink)">${money(summarize(coursesOf('all',0)).net)}</b></div></div>
+  <h3>Ajouter un chauffeur</h3>
+  <form id="drvForm" class="field" style="gap:10px"><div class="field"><label for="dName">Nom</label><input id="dName" required placeholder="Prénom et initiale"></div>
+  <div class="field"><label for="dTel">Téléphone</label><input id="dTel" inputmode="tel" placeholder="819-555-0000"></div>
+  <button class="btn primary" type="submit">Créer le compte</button></form>
+  <div class="small muted">Le chauffeur reçoit un code pour se connecter une seule fois. Il reste connecté ensuite.</div>`}
+
+function vSommaires(){
+  const d=S.mDriver, list=coursesOf(d,S.mWeek).sort((a,b)=>b.at-a.at);
+  return `<div class="field"><label for="mDrv">Chauffeur</label><select id="mDrv"><option value="all" ${d==='all'?'selected':''}>Tous les chauffeurs</option>${drivers.map(x=>`<option value="${x.id}" ${d===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+  ${sommaireBlock(d,S.mWeek,S.mView,'m')}
+  ${d==='all'?`<h3>Par chauffeur</h3><div class="tablebox"><table><thead><tr><th>Chauffeur</th><th>Brut</th><th>−10 %</th><th>Net</th></tr></thead><tbody>${drivers.map(x=>{const s=summarize(coursesOf(x.id,S.mWeek));return `<tr><td>${esc(x.name)}</td><td>${money(s.brut)}</td><td class="cut">−${money(s.cut)}</td><td>${money(s.net)}</td></tr>`}).join('')}</tbody></table></div>`:''}
+  <h3>Courses de la semaine <span class="muted small">· corriger ou supprimer</span></h3>
+  ${list.length?`<div class="list">${list.slice(0,12).map(c=>`<div class="item"><span class="small muted num" style="width:74px">${fdate(c.at,{weekday:'short'})} ${ftime(c.at)}</span><span class="grow">${d==='all'?`<span class="small">${esc(drivers.find(x=>x.id===c.driver).name)}</span> `:''}<span class="chip ${T[c.type].ded?'cut':''}">${T[c.type].label}</span></span><b class="num">${money(c.amount)}</b><button class="btn sm ghost danger" data-a="del" data-id="${c.id}">${S.confirm===c.id?'Confirmer':'Suppr.'}</button></div>`).join('')}</div>${list.length>12?`<div class="small muted">Et ${list.length-12} autres courses.</div>`:''}`:'<div class="empty">Aucune course.</div>'}`}
+
+function vMNotes(){
+  return drivers.map(d=>{const ns=notes.filter(n=>n.driver===d.id).sort((a,b)=>a.time.localeCompare(b.time));return `<div class="field" style="gap:8px"><h3>${esc(d.name)}</h3>
+  <div class="zones">${zones[d.id].map(z=>`<span class="chip" style="padding:5px 10px">${esc(z.name)}</span>`).join('')}</div>
+  ${ns.length?`<div class="list">${ns.map(n=>`<div class="item"><b class="num" style="width:48px">${n.time}</b><div class="grow"><span class="chip">${esc(n.zone)}</span> <span class="small muted">${esc(n.repeat)}</span><div class="small">${esc(n.text)}</div></div></div>`).join('')}</div>`:'<div class="empty">Aucune note.</div>'}</div>`}).join('')}
+
+function vEnvoyer(){
+  const sent=messages.slice().sort((a,b)=>b.at-a.at);
+  return `<form id="sendForm" class="field" style="gap:10px">
+  <div class="field"><label for="sTo">Destinataire</label><select id="sTo"><option value="all">Tous les chauffeurs</option>${drivers.filter(d=>d.actif).map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></div>
+  <div class="field"><label for="sText">Message</label><textarea id="sText" required placeholder="Ex. : Forte demande à l'Aéroport vers 17 h"></textarea></div>
+  <div class="row">${['Forte demande à l\'Aéroport vers 17 h','Entrez vos coupons avant dimanche minuit','Sortie du spectacle au Casino à 23 h'].map(t=>`<button type="button" class="btn sm" data-a="tpl" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div class="field"><label>Quand</label><div class="seg" role="group" aria-label="Quand envoyer"><button type="button" data-a="when" data-w="now" aria-pressed="${S.sendWhen==='now'}">Maintenant</button><button type="button" data-a="when" data-w="later" aria-pressed="${S.sendWhen==='later'}">À une heure fixée</button></div></div>
+  ${S.sendWhen==='later'?'<div class="field"><label for="sTime">Heure d\'envoi</label><input id="sTime" type="time" value="16:30" required></div>':''}
+  <button class="btn primary" type="submit">${S.sendWhen==='now'?'Envoyer la notification':'Programmer la notification'}</button></form>
+  <h3>Messages envoyés</h3>
+  <div class="list">${sent.map(m=>`<div class="item"><div class="grow"><div class="small muted">${m.to==='all'?'Tous les chauffeurs':esc(drivers.find(d=>d.id===m.to).name)} · ${m.sched?'Programmé à '+m.sched:'Envoyé '+fdate(m.at,{weekday:'short'})+' '+ftime(m.at)}</div><div>${esc(m.text)}</div></div></div>`).join('')}</div>`}
+
+// PDF preview
+function pdf(driver,off){
+  const sum=summarize(coursesOf(driver,off));const name=driver==='all'?'Tous les chauffeurs':drivers.find(d=>d.id===driver).name;
+  $('modal').innerHTML=`<div class="overlay" data-a="closePdf"><div class="sheet" role="dialog" aria-label="Aperçu du PDF">
+   <h4>Sommaire hebdomadaire</h4><div class="meta">${esc(name)} · ${weekLabel(off)} · ${sum.n} courses · généré le ${fdate(NOW,{day:'numeric',month:'long',year:'numeric'})}</div>
+   <h5>Total brut</h5>${tableHTML(sum,'brut')}<h5>Total net (déduction de 10 %)</h5>${tableHTML(sum,'net')}
+   <div class="bar"><button class="btn" data-a="closePdf">Fermer</button><button class="btn primary" data-a="share">Partager (courriel, texto)</button></div></div></div>`}
+
+let bT,tT;
+function notify(t,m){$('bannerT').textContent=t;$('bannerM').textContent=m;$('banner').classList.add('show');clearTimeout(bT);bT=setTimeout(()=>$('banner').classList.remove('show'),3800)}
+function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-role]');if(r){S.role=r.dataset.role;S.confirm=null;render();return}
+  const tab=e.target.closest('[data-tab]');if(tab){if(S.role==='driver')S.dTab=tab.dataset.tab;else S.mTab=tab.dataset.tab;S.confirm=null;render();$('screen').scrollTop=0;return}
+  if(S.draw&&e.target.closest('#mapsvg')){const svg=$('mapsvg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());S.drawPts.push([Math.round(q.x),Math.round(q.y)]);const keep=$('zdName')?$('zdName').value:'';render();if($('zdName'))$('zdName').value=keep;return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='closePdf'){if(e.target===b||b.tagName==='BUTTON')$('modal').innerHTML='';return}
+  if(a==='share'){$('modal').innerHTML='';toast('Dans l\'application, le PDF s\'ouvre dans le menu Partager.');return}
+  if(a!=='del')S.confirm=null;
+  switch(a){
+   case 'type':S.type=b.dataset.id;break;
+   case 'key':{const k=b.dataset.k;if(k==='⌫')S.amount=S.amount.slice(0,-1);else if(k===','){if(!S.amount.includes(','))S.amount=(S.amount||'0')+','}else{const dec=S.amount.split(',')[1];if(dec&&dec.length>=2)break;if(S.amount.replace(',','').length>=6)break;S.amount=S.amount==='0'?k:S.amount+k}break}
+   case 'save':{const v=parseFloat(S.amount.replace(',','.'));if(!(v>0)||!S.type)break;
+     if(S.editId){const c=courses.find(x=>x.id===S.editId);c.amount=v;c.type=S.type;toast('Course modifiée')}else{courses.push({id:cid++,driver:ME,amount:v,type:S.type,at:new Date()});toast(`${money(v)} · ${T[S.type].label} enregistré`)}
+     S.amount='';S.type=null;S.editId=null;break}
+   case 'edit':{const c=courses.find(x=>x.id===+b.dataset.id);S.editId=c.id;S.amount=String(c.amount).replace('.',',');S.type=c.type;$('screen').scrollTop=0;break}
+   case 'cancelEdit':S.editId=null;S.amount='';S.type=null;break;
+   case 'del':{const id=+b.dataset.id;if(S.confirm===id){courses=courses.filter(x=>x.id!==id);S.confirm=null;if(S.editId===id){S.editId=null;S.amount='';S.type=null}toast('Course supprimée')}else S.confirm=id;break}
+   case 'dweek':S.week=+b.dataset.w;break;
+   case 'dview':S.view=b.dataset.v;break;
+   case 'mweek':S.mWeek=+b.dataset.w;break;
+   case 'mview':S.mView=b.dataset.v;break;
+   case 'pdf':pdf(b.dataset.d==='all'?'all':+b.dataset.d,+b.dataset.w);return;
+   case 'testNote':{const n=notes.find(x=>x.id===+b.dataset.id);if(!prefs.notif){toast('Les notifications sont désactivées dans Réglages');return}notify(`${n.time.replace(':',' h ')} · ${n.zone}`,n.text);return}
+   case 'delNote':notes=notes.filter(x=>x.id!==+b.dataset.id);toast('Note supprimée');break;
+   case 'delZone':zones[ME].splice(+b.dataset.i,1);toast('Zone retirée de votre carte');break;
+   case 'fbCat':{const keep=$('fbText').value;S.fbCat=b.dataset.c;render();$('fbText').value=keep;return}
+   case 'fbStatus':{const f=feedback.find(x=>x.id===+b.dataset.id);f.status=b.dataset.s;toast(f.status==='Fait'?'Le chauffeur verra « Fait »':'Marqué comme lu');break}
+   case 'service':{const me=drivers.find(d=>d.id===ME);me.service=!me.service;toast(me.service?'En service : position partagée':'Hors service : position non partagée');break}
+   case 'mMapMode':S.mMapMode=b.dataset.m;break;
+   case 'mapMode':S.mapMode=b.dataset.m;S.sel=null;S.draw=false;S.drawPts=[];break;
+   case 'selZone':S.sel=b.dataset.z||null;break;
+   case 'movePos':S.pos=(S.pos+1)%POS.length;break;
+   case 'startDraw':S.draw=true;S.drawPts=[];S.sel=null;break;
+   case 'undoPt':{const keep=$('zdName')?$('zdName').value:'';S.drawPts.pop();render();if($('zdName'))$('zdName').value=keep;return}
+   case 'cancelDraw':S.draw=false;S.drawPts=[];break;
+   case 'delMyZone':zones[ME]=zones[ME].filter(z=>z.name!==S.sel);S.sel=null;toast('Zone supprimée');break;
+   case 'goDraw':S.dTab='carte';S.mapMode='mine';S.draw=true;S.drawPts=[];S.sel=null;break;
+   case 'kml':toast('Dans l\'application : choisissez le fichier KML exporté de My Maps');return;
+   case 'notif':prefs.notif=!prefs.notif;break;
+   case 'mode':prefs.mode=b.dataset.m;break;
+   case 'seeDriver':S.mDriver=+b.dataset.id;S.mTab='sommaires';break;
+   case 'toggleDriver':{const d=drivers.find(x=>x.id===+b.dataset.id);d.actif=!d.actif;toast(d.actif?`${d.name} est réactivé`:`${d.name} ne peut plus se connecter`);break}
+   case 'tpl':$('sText').value=b.dataset.t;return;
+   case 'when':{const keep=$('sText').value,to=$('sTo').value;S.sendWhen=b.dataset.w;render();$('sText').value=keep;$('sTo').value=to;return}
+  }
+  render();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='mMap'){S.mMap=e.target.value==='loyal'?'loyal':+e.target.value;render()}
+  if(e.target.id==='mDrv'){S.mDriver=e.target.value==='all'?'all':+e.target.value;S.confirm=null;render()}
+  if(e.target.dataset.pref){prefs[e.target.dataset.pref]=e.target.value;toast('Préférence enregistrée')}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target.id;
+  if(f==='noteForm'){const text=$('nText').value.trim();if(!text||!$('nZone').value)return;notes.push({id:Date.now(),driver:ME,time:$('nTime').value,zone:$('nZone').value,text,repeat:$('nRep').value});toast('Note ajoutée');}
+  if(f==='fbForm'){const text=$('fbText').value.trim();if(!text)return;feedback.push({id:Date.now(),driver:ME,cat:S.fbCat,text,at:new Date(),status:'Nouveau'});toast('Merci ! Votre commentaire est envoyé au gestionnaire.')}
+  if(f==='zoneDrawForm'){let n=$('zdName').value.trim();if(!n||S.drawPts.length<3)return;if(zones[ME].some(z=>z.name===n))n+=' (2)';zones[ME].push({name:n,c:PAL[zones[ME].length%PAL.length],p:S.drawPts.slice()});S.draw=false;S.drawPts=[];S.sel=n;toast(`Zone « ${n} » ajoutée à votre carte`)}
+  if(f==='drvForm'){const n=$('dName').value.trim();if(!n)return;const id=Math.max(...drivers.map(d=>d.id))+1;drivers.push({id,name:n,tel:$('dTel').value,actif:true});zones[id]=[];toast(`Compte créé pour ${n}`)}
+  if(f==='sendForm'){const text=$('sText').value.trim();if(!text)return;const to=$('sTo').value==='all'?'all':+$('sTo').value;
+    if(S.sendWhen==='now'){messages.push({id:Date.now(),to,text,at:new Date(),sched:null,read:false});notify('Message du gestionnaire',text);toast('Envoyé · voici ce que le chauffeur voit')}
+    else{const t=$('sTime').value;messages.push({id:Date.now(),to,text,at:new Date(),sched:t,read:false});toast(`Programmé pour ${t}`)}}
+  render();
+});
+$('clock').textContent=ftime(NOW);
+render();
+// Simulation des voitures qui roulent (vue gestionnaire en direct)
+setInterval(()=>{drivers.forEach(d=>{if(d.id===ME)return;const p=carOf(d);p[0]=Math.max(420,Math.min(940,p[0]+(Math.random()-.5)*24));p[1]=Math.max(90,Math.min(690,p[1]+(Math.random()-.5)*24))});lastSeen=new Date();
+  if(S.role==='manager'&&S.mTab==='carte'&&S.mMapMode==='live'){const st=$('screen').scrollTop;render();$('screen').scrollTop=st}},4000);
+</script>

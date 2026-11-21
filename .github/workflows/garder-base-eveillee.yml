@@ -1,0 +1,37 @@
+# Robot gratuit : réveille la base de données Supabase une fois par jour
+# pour qu'elle ne se mette jamais en pause (pause après 7 jours sans activité).
+#
+# À configurer une seule fois sur GitHub (voir LISEZMOI.md, étape 6) :
+#   Settings > Secrets and variables > Actions > New repository secret
+#     SUPABASE_URL       = https://VOTRE-PROJET.supabase.co
+#     SUPABASE_ANON_KEY  = votre clé publiable (sb_publishable_...)
+name: Garder la base de données éveillée
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # chaque jour vers 5 h du matin (heure du Québec)
+  workflow_dispatch: {}     # bouton « Run workflow » pour tester à la main
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Réveiller Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Ajoutez les secrets SUPABASE_URL et SUPABASE_ANON_KEY dans GitHub."
+            exit 1
+          fi
+          code=$(curl -s -o /tmp/out.txt -w "%{http_code}" -X POST \
+            "$SUPABASE_URL/rest/v1/rpc/keep_alive" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "Réponse : $code $(cat /tmp/out.txt)"
+          if [ "$code" != "200" ]; then
+            echo "::error::La base de données n'a pas répondu. Si elle est en pause, réactivez-la sur supabase.com (Restore project)."
+            exit 1
+          fi
+          echo "La base de données est éveillée."
