@@ -147,7 +147,7 @@ export default function ManagerMap({ drivers: baseDrivers }) {
                 Importer la carte Loyal (fichier KML de My Maps)
                 <input type="file" accept=".kml,.kmz,application/vnd.google-earth.kml+xml" onChange={onFile} />
               </label>
-              <p className="small muted">Dans My Maps : menu ⋮ → Exporter au format KML/KMZ → cochez « Exporter au format .KML » → Télécharger. Tous les chauffeurs reçoivent la nouvelle carte.</p>
+              <p className="small muted">Dans My Maps : menu ⋮ → Exporter au format KML/KMZ → choisissez « Toute la carte », DÉCOCHEZ « Garder les données à jour avec un lien réseau KML », COCHEZ « Exporter au format .KML » → Télécharger. Tous les chauffeurs reçoivent la nouvelle carte.</p>
             </>
           ) : (
             <p className="small muted">Carte personnelle du chauffeur. Vous pouvez la consulter ; lui seul peut la modifier. Les pointillés montrent la carte Loyal.</p>

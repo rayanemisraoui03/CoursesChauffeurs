@@ -167,6 +167,9 @@ export function parseKml(xmlText) {
     }
     if (geom) out.push({ name: name.slice(0, 80), color, geom });
   });
+  if (!out.length && first(doc, "NetworkLink")) {
+    throw new Error("Ce fichier contient seulement un lien vers la carte, pas les zones. Dans My Maps, exportez de nouveau en DÉCOCHANT « Garder les données à jour avec un lien réseau KML » et en cochant « Exporter au format .KML ».");
+  }
   if (!out.length) throw new Error("Aucune zone trouvée dans ce fichier.");
   return out;
 }
@@ -175,7 +178,7 @@ export function parseKml(xmlText) {
 export async function readKmlFile(file) {
   const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
   if (head[0] === 0x50 && head[1] === 0x4b) {
-    throw new Error("C'est un fichier .KMZ. Dans My Maps, cochez « Exporter au format .KML » avant de télécharger.");
+    throw new Error("C'est un fichier .KMZ. Dans My Maps, cochez « Exporter au format .KML » et décochez « Garder les données à jour avec un lien réseau KML » avant de télécharger.");
   }
   return parseKml(await file.text());
 }
