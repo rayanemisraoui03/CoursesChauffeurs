@@ -36,11 +36,17 @@ Deno.serve(async (req) => {
   const res = await fetch("https://api.openrouteservice.org/v2/directions/driving-car/geojson", {
     method: "POST",
     headers: { Authorization: key, "Content-Type": "application/json", Accept: "application/geo+json" },
-    body: JSON.stringify({ coordinates: [from, to], language: "fr", instructions: true, units: "m" }),
+    // radiuses : cherche la route la plus proche jusqu'à 2 km autour des points
+    body: JSON.stringify({ coordinates: [from, to], radiuses: [2000, 2000], language: "fr", instructions: true, units: "m" }),
   });
   const data = await res.json().catch(() => null);
   if (!res.ok || !data?.features?.length) {
-    const msg = data?.error?.message || data?.error || `Erreur ${res.status}`;
+    const raw = data?.error?.message || data?.error || "";
+    console.error("ORS", res.status, JSON.stringify(data)?.slice(0, 500));
+    const msg = res.status === 401 || res.status === 403
+      ? "la clé OpenRouteService est refusée. Vérifiez le secret ORS_API_KEY dans Supabase."
+      : res.status === 429 ? "trop de demandes aujourd'hui, réessayez plus tard."
+      : (typeof raw === "string" && raw) || `erreur ${res.status}`;
     return reply(502, { error: `Trajet introuvable : ${msg}` });
   }
 

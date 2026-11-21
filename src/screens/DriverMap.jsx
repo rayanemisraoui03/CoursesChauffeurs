@@ -22,6 +22,7 @@ export default function DriverMap({ profile, gps }) {
   const [sel, setSel] = useState(null);
   const [route, setRoute] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [routeErr, setRouteErr] = useState("");
   const [nav, setNav] = useState(false);
   const [voice, setVoice] = useState(true);
   const [draw, setDraw] = useState(false);
@@ -42,7 +43,7 @@ export default function DriverMap({ profile, gps }) {
 
   function pick(id) {
     setSel(id === sel ? null : id);
-    setRoute(null); setNav(false); setConfirm(false);
+    setRoute(null); setNav(false); setConfirm(false); setRouteErr("");
   }
 
   function switchMode(m) {
@@ -50,14 +51,15 @@ export default function DriverMap({ profile, gps }) {
   }
 
   async function go() {
-    if (!me) { toast(gps.error || "Position introuvable. Activez la localisation."); return; }
-    if (inZone(me, zone)) { toast("Vous êtes déjà dans cette zone."); return; }
+    setRouteErr("");
+    if (!me) { setRouteErr(gps.error || "Position introuvable. Autorisez la localisation pour cette application (Réglages de l'iPhone → Confidentialité → Service de localisation)."); return; }
+    if (inZone(me, zone)) { setRouteErr("Vous êtes déjà dans cette zone."); return; }
     setBusy(true);
     try {
       const r = await fetchRoute(me, entryPoint(me, zone));
       setRoute(r);
       lastStep.current = -1;
-    } catch (e) { toast(e.message); }
+    } catch (e) { setRouteErr(e.message); }
     setBusy(false);
   }
 
@@ -169,6 +171,7 @@ export default function DriverMap({ profile, gps }) {
           ) : (
             <button className="btn primary" disabled={busy} onClick={go}>{busy ? "Calcul du chemin…" : "Y aller (chemin le plus court)"}</button>
           )}
+          {routeErr && <p className="error small">{routeErr}</p>}
           {mode === "mine" && !nav && (
             <button className="btn sm ghost danger" onClick={removeZone}>{confirm ? "Confirmer la suppression" : "Supprimer cette zone"}</button>
           )}
