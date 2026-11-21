@@ -23,9 +23,13 @@ Deno.serve(async (req) => {
 
   // Seulement pour les personnes connectées à l'application
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
-  const { data: who } = await sb.auth.getUser(jwt);
-  if (!who?.user) return reply(401, { error: "Connexion requise." });
+  const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!jwt || !jwt.startsWith("ey")) return reply(401, { error: "Connexion requise (aucune session envoyée). Reconnectez-vous dans l'application." });
+  const { data: who, error: authErr } = await sb.auth.getUser(jwt);
+  if (!who?.user) {
+    console.error("auth", authErr?.message);
+    return reply(401, { error: `Connexion requise (${authErr?.message || "session inconnue"}). Reconnectez-vous dans l'application.` });
+  }
 
   const key = Deno.env.get("ORS_API_KEY");
   if (!key) return reply(500, { error: "Le calcul de trajet n'est pas encore configuré (clé ORS_API_KEY manquante)." });
