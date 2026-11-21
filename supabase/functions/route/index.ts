@@ -31,13 +31,15 @@ Deno.serve(async (req) => {
     return reply(401, { error: `Connexion requise (${authErr?.message || "session inconnue"}). Reconnectez-vous dans l'application.` });
   }
 
-  const key = Deno.env.get("ORS_API_KEY");
+  // Nettoyer la clé (espaces, retours à la ligne, guillemets collés par erreur)
+  const key = (Deno.env.get("ORS_API_KEY") ?? "").replace(/[\s"']/g, "").replace(/^Bearer/i, "");
   if (!key) return reply(500, { error: "Le calcul de trajet n'est pas encore configuré (clé ORS_API_KEY manquante)." });
 
   const { from, to } = await req.json().catch(() => ({}));
   if (!okCoord(from) || !okCoord(to)) return reply(400, { error: "Position de départ ou d'arrivée invalide." });
 
-  const res = await fetch("https://api.openrouteservice.org/v2/directions/driving-car/geojson", {
+  // La clé est envoyée dans l'en-tête ET dans l'adresse (les deux sont acceptés par ORS)
+  const res = await fetch(`https://api.openrouteservice.org/v2/directions/driving-car/geojson?api_key=${encodeURIComponent(key)}`, {
     method: "POST",
     headers: { Authorization: key, "Content-Type": "application/json", Accept: "application/geo+json" },
     // radiuses : cherche la route la plus proche jusqu'à 2 km autour des points
@@ -48,7 +50,7 @@ Deno.serve(async (req) => {
     const raw = data?.error?.message || data?.error || "";
     console.error("ORS", res.status, JSON.stringify(data)?.slice(0, 500));
     const msg = res.status === 401 || res.status === 403
-      ? "la clé OpenRouteService est refusée. Vérifiez le secret ORS_API_KEY dans Supabase."
+      ? `la clé OpenRouteService est refusée (${String(raw).slice(0, 80)}). Vérifiez le secret ORS_API_KEY dans Supabase (clé de ${key.length} caractères).`
       : res.status === 429 ? "trop de demandes aujourd'hui, réessayez plus tard."
       : (typeof raw === "string" && raw) || `erreur ${res.status}`;
     return reply(502, { error: `Trajet introuvable : ${msg}` });
