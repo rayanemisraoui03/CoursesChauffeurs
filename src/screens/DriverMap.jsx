@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import { niceError } from "../lib/data.js";
 import { entryPoint, inZone, km, meters, minutes, zoneAt } from "../lib/geo.js";
-import { ZONE_COLORS, fetchRoute, fetchZones, loyalOf, mineOf } from "../lib/zones.js";
+import { ZONE_COLORS, fetchRoute, fetchZones, loyalOf, mineOf, openGoogleMaps } from "../lib/zones.js";
 import MapView from "./MapView.jsx";
 import { toast } from "./Shell.jsx";
 
@@ -61,6 +61,20 @@ export default function DriverMap({ profile, gps }) {
       lastStep.current = -1;
     } catch (e) { setRouteErr(e.message); }
     setBusy(false);
+  }
+
+  // Ouvrir le trajet dans l'application Google Maps du téléphone
+  function goGoogle() {
+    setRouteErr("");
+    if (me && inZone(me, zone)) { setRouteErr("Vous êtes déjà dans cette zone."); return; }
+    let target;
+    if (me) target = entryPoint(me, zone);
+    else if (zone.geom.type === "Point") target = zone.geom.coordinates;
+    else {
+      const ring = zone.geom.type === "Polygon" ? zone.geom.coordinates[0] : zone.geom.coordinates[0][0];
+      target = [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
+    }
+    openGoogleMaps(target);
   }
 
   // Étape en cours du guidage : la plus proche de la position actuelle
@@ -169,7 +183,10 @@ export default function DriverMap({ profile, gps }) {
               )}
             </>
           ) : (
-            <button className="btn primary" disabled={busy} onClick={go}>{busy ? "Calcul du chemin…" : "Y aller (chemin le plus court)"}</button>
+            <>
+              <button className="btn primary" onClick={goGoogle}>Y aller avec Google Maps</button>
+              <button className="btn sm ghost" disabled={busy} onClick={go}>{busy ? "Calcul du chemin…" : "Voir le trajet dans l'application"}</button>
+            </>
           )}
           {routeErr && <p className="error small">{routeErr}</p>}
           {mode === "mine" && !nav && (

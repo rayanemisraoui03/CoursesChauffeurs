@@ -13,6 +13,25 @@ export const mineOf = (zones, id) => zones.filter((z) => z.owner === id);
 
 export const ZONE_COLORS = ["#e07a1f", "#8e44ad", "#d81b60", "#00897b", "#5e35b1", "#6d4c41", "#1a73e8", "#c0a000"];
 
+// Ouvre l'application Google Maps du téléphone avec le trajet en voiture.
+// iPhone : l'app Google Maps si elle est installée, sinon Google Maps dans Safari.
+// Android : le lien ouvre directement l'app Google Maps.
+export function openGoogleMaps([lng, lat]) {
+  const dest = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+  const web = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving&dir_action=navigate`;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios) {
+    const started = Date.now();
+    window.location.href = `comgooglemaps://?daddr=${dest}&directionsmode=driving`;
+    // Si l'app n'est pas installée, la page reste visible : on ouvre la version web
+    setTimeout(() => {
+      if (document.visibilityState === "visible" && Date.now() - started < 2500) window.location.href = web;
+    }, 1500);
+  } else {
+    window.open(web, "_blank") || (window.location.href = web);
+  }
+}
+
 // Demande le plus court chemin au serveur (OpenRouteService)
 export async function fetchRoute(from, to) {
   // Renouveler la session si elle expire bientôt (iPhone : l'app peut dormir longtemps)
