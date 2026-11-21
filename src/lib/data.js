@@ -11,6 +11,7 @@ export async function fetchCourses({ driverId, start, end }) {
       .gte("created_at", start.toISOString())
       .lt("created_at", end.toISOString())
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false }) // départage : aucune course sautée ni comptée deux fois
       .range(from, from + page - 1);
     if (driverId) q = q.eq("driver_id", driverId);
     const { data, error } = await q;

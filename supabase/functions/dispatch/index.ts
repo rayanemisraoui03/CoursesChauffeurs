@@ -20,12 +20,12 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-function localNow() {
+function localNow(at = new Date()) {
   const f = new Intl.DateTimeFormat("en-CA", {
     timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", hour12: false, weekday: "short",
   });
-  const p = Object.fromEntries(f.formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(f.formatToParts(at).map((x) => [x.type, x.value]));
   const dow = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 }[p.weekday as string]!;
   return {
     date: `${p.year}-${p.month}-${p.day}`,
@@ -73,22 +73,27 @@ Deno.serve(async (req) => {
     .from("notes")
     .select("id, driver_id, at_time, days, once_date, zone, body, last_sent_on, profiles!inner(active, notif_enabled, notif_lead, notif_vibrate)")
     .eq("active", true);
+  // Une note de demain très tôt (ex. 0 h 05, rappel 10 min avant) sonne aujourd'hui avant minuit :
+  // on regarde donc l'occurrence d'aujourd'hui ET celle de demain.
+  const tomorrow = localNow(new Date(Date.now() + 24 * 3600e3));
   for (const n of notes ?? []) {
     const prof = n.profiles as unknown as { active: boolean; notif_enabled: boolean; notif_lead: number; notif_vibrate: boolean };
     if (!prof.active || !prof.notif_enabled) continue;
-    if (n.last_sent_on === now.date) continue;
-    const today = n.days ? (n.days as number[]).includes(now.dow) : n.once_date === now.date;
-    if (!today) continue;
     const [h, m] = String(n.at_time).split(":").map(Number);
-    const trigger = h * 60 + m - prof.notif_lead;
-    const late = now.minutes - trigger;
-    if (late < 0 || late > WINDOW_MIN) continue;
+    let occurrence: string | null = null;
+    for (const [day, offset] of [[now, 0], [tomorrow, 1440]] as const) {
+      const happens = n.days ? (n.days as number[]).includes(day.dow) : n.once_date === day.date;
+      if (!happens || n.last_sent_on === day.date) continue;
+      const late = now.minutes - (offset + h * 60 + m - prof.notif_lead);
+      if (late >= 0 && late <= WINDOW_MIN) { occurrence = day.date; break; }
+    }
+    if (!occurrence) continue;
     // Marquer d'abord comme envoyée (évite les doublons si deux appels se croisent)
     const { data: claimed } = await sb
       .from("notes")
-      .update({ last_sent_on: now.date, active: n.days ? true : false })
+      .update({ last_sent_on: occurrence, active: n.days ? true : false })
       .eq("id", n.id)
-      .or(`last_sent_on.is.null,last_sent_on.neq.${now.date}`)
+      .or(`last_sent_on.is.null,last_sent_on.neq.${occurrence}`)
       .select("id");
     if (!claimed?.length) continue;
     const before = prof.notif_lead ? ` (dans ${prof.notif_lead} min)` : "";
@@ -113,8 +118,10 @@ Deno.serve(async (req) => {
     let q = sb.from("profiles").select("id, notif_vibrate").eq("role", "driver").eq("active", true).eq("notif_enabled", true);
     if (msg.to_driver) q = q.eq("id", msg.to_driver);
     const { data: people } = await q;
-    for (const p of people ?? []) {
-      await pushTo([p.id], { title: "Message du gestionnaire", body: msg.body, tag: `msg-${msg.id}`, vibrate: p.notif_vibrate, url: "/#messages" });
+    // Deux envois groupés (avec et sans vibration) au lieu d'un par chauffeur
+    for (const vib of [true, false]) {
+      const ids = (people ?? []).filter((p) => !!p.notif_vibrate === vib).map((p) => p.id);
+      await pushTo(ids, { title: "Message du gestionnaire", body: msg.body, tag: `msg-${msg.id}`, vibrate: vib, url: "/#messages" });
     }
   }
 

@@ -1,7 +1,8 @@
-// Service worker minimal : rend l'application installable et garde
-// l'interface disponible si le réseau coupe un instant.
+// Service worker : rend l'application installable, reçoit les notifications,
+// et garde l'interface disponible si le réseau coupe un instant.
 // Les données (courses) passent toujours par le réseau.
-const CACHE = "courses-v2";
+const CACHE = "courses-v3";
+const MAX_ASSETS = 30; // garder seulement les fichiers récents (pas d'accumulation)
 
 // Notifications reçues du serveur (rappels, messages, avis)
 self.addEventListener("push", (e) => {
@@ -38,6 +39,7 @@ self.addEventListener("install", (e) => {
   self.skipWaiting();
 });
 
+// Effacer les anciennes versions du cache
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
@@ -45,18 +47,25 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
+async function trim(cache) {
+  const keys = (await cache.keys()).filter((r) => new URL(r.url).pathname.startsWith("/assets/"));
+  for (const r of keys.slice(0, Math.max(0, keys.length - MAX_ASSETS))) await cache.delete(r);
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
-  // Réseau d'abord, copie locale si hors ligne
+  // Réseau d'abord ; copie locale seulement des bonnes réponses ; secours hors ligne
   e.respondWith(
     fetch(req)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
+        if (res.ok && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE).then(async (c) => { await c.put(req, copy); await trim(c); });
+        }
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match("/index.html")))
+      .catch(() => caches.match(req).then((r) => r || (req.mode === "navigate" ? caches.match("/index.html") : undefined)))
   );
 });

@@ -27,7 +27,8 @@ export default function MessagesScreen({ profile, onRead }) {
       const { data: reads } = await supabase.from("message_reads").select("message_id").eq("driver_id", profile.id);
       const read = new Set((reads || []).map((r) => r.message_id));
       const unread = data.filter((m) => !read.has(m.id)).map((m) => ({ message_id: m.id, driver_id: profile.id }));
-      if (unread.length) await supabase.from("message_reads").insert(unread);
+      // upsert « ignorer les doublons » : un message déjà marqué lu ailleurs ne bloque pas les autres
+      if (unread.length) await supabase.from("message_reads").upsert(unread, { onConflict: "message_id,driver_id", ignoreDuplicates: true });
       onRead?.();
     })();
   }, [profile.id]); // eslint-disable-line react-hooks/exhaustive-deps

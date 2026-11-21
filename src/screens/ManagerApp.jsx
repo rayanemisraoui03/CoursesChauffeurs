@@ -82,7 +82,8 @@ function Team({ drivers, reload, onSee }) {
   }
 
   async function toggle(d) {
-    const { error } = await supabase.from("profiles").update({ active: !d.active, on_duty: false }).eq("id", d.id);
+    // La base met le chauffeur hors service et l'inscrit dans l'historique (voir phase4.sql)
+    const { error } = await supabase.from("profiles").update({ active: !d.active }).eq("id", d.id);
     if (error) { toast(niceError(error)); return; }
     toast(d.active ? `${d.name} ne peut plus entrer de courses` : `${d.name} est réactivé`);
     reload();

@@ -30,6 +30,9 @@ Deno.serve(async (req) => {
     console.error("auth", authErr?.message);
     return reply(401, { error: `Connexion requise (${authErr?.message || "session inconnue"}). Reconnectez-vous dans l'application.` });
   }
+  // Seulement les comptes créés par le gestionnaire et actifs (protège le quota gratuit)
+  const { data: prof } = await sb.from("profiles").select("active").eq("id", who.user.id).single();
+  if (!prof?.active) return reply(403, { error: "Compte non autorisé ou désactivé." });
 
   // Nettoyer la clé (espaces, retours à la ligne, guillemets collés par erreur)
   const key = (Deno.env.get("ORS_API_KEY") ?? "").replace(/[\s"']/g, "").replace(/^Bearer/i, "");
