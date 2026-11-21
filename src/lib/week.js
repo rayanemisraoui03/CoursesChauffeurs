@@ -1,4 +1,4 @@
-import { PAY_TYPES, CUT_RATE } from "./config.js";
+import { PAY_TYPES, ruleFor } from "./config.js";
 
 // Semaine de travail : du lundi 00 h 00 au dimanche minuit (heure du téléphone)
 export function weekRange(offset = 0, now = new Date()) {
@@ -30,26 +30,36 @@ export function todayStart() {
   return d;
 }
 
-// Calcule les totaux brut et net à partir d'une liste de courses
+// Calcule les totaux brut et net à partir d'une liste de courses.
+// Chaque course suit la règle de déduction en vigueur à sa date :
+//   pct = pourcentage selon le type · fee = montant fixe par course
+//   ded = pct + fee · net = brut − ded
 export function summarize(list) {
   const by = {};
-  for (const t of PAY_TYPES) by[t.id] = { n: 0, brut: 0, cut: 0, net: 0 };
+  for (const t of PAY_TYPES) by[t.id] = { n: 0, brut: 0, pct: 0, fee: 0, ded: 0, net: 0 };
   for (const c of list) {
     const r = by[c.pay_type];
     if (!r) continue;
+    const rule = ruleFor(c.created_at || Date.now());
+    const amount = Number(c.amount);
     r.n += 1;
-    r.brut += Number(c.amount);
+    r.brut += amount;
+    r.pct += amount * (rule.rates[c.pay_type] || 0);
+    r.fee += rule.fee;
   }
-  let brut = 0, cut = 0;
+  const tot = { brut: 0, pct: 0, fee: 0 };
   for (const t of PAY_TYPES) {
     const r = by[t.id];
     r.brut = round(r.brut);
-    r.cut = t.cut ? round(r.brut * CUT_RATE) : 0;
-    r.net = round(r.brut - r.cut);
-    brut += r.brut;
-    cut += r.cut;
+    r.pct = round(r.pct);
+    r.fee = round(r.fee);
+    r.ded = round(r.pct + r.fee);
+    r.net = round(r.brut - r.ded);
+    r.cut = r.ded; // ancien nom, gardé pour compatibilité
+    tot.brut += r.brut; tot.pct += r.pct; tot.fee += r.fee;
   }
-  return { by, n: list.length, brut: round(brut), cut: round(cut), net: round(brut - cut) };
+  const ded = round(tot.pct + tot.fee);
+  return { by, n: list.length, brut: round(tot.brut), pct: round(tot.pct), fee: round(tot.fee), ded, cut: ded, net: round(tot.brut - ded) };
 }
 
 const round = (n) => Math.round(n * 100) / 100;

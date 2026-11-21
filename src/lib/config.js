@@ -8,7 +8,8 @@ export const LOGIN_DOMAIN = "chauffeurs.invalid";
 
 export const usernameToEmail = (u) => `${u.trim().toLowerCase()}@${LOGIN_DOMAIN}`;
 
-// Types de paiement. `cut: true` = déduction de 10 % dans le sommaire net.
+// Types de paiement. `cut: true` = type avec un pourcentage de déduction (couleur orange).
+// Les pourcentages et les frais par course sont dans RULES, plus bas.
 export const PAY_TYPES = [
   { id: "comptant", label: "Comptant", full: "Comptant", cut: false },
   { id: "interac", label: "Interac", full: "Interac", cut: false },
@@ -21,4 +22,27 @@ export const PAY_TYPES = [
 ];
 export const TYPE = Object.fromEntries(PAY_TYPES.map((t) => [t.id, t]));
 
-export const CUT_RATE = 0.10;
+// Règles de déduction, datées. Une course utilise la règle en vigueur à sa date.
+// rates : pourcentage retiré par type · fee : montant fixe retiré sur CHAQUE course
+export const RULES = [
+  { from: null, rates: { gouv: 0.10, poste: 0.10, tal: 0.10, tad: 0.10 }, fee: 0 },
+  // À partir du lundi 16 novembre 2026 : Postes Canada à 20 %, 1,05 $ par course
+  { from: "2026-11-16T00:00:00", rates: { gouv: 0.10, poste: 0.20, tal: 0.10, tad: 0.10 }, fee: 1.05 },
+];
+
+export function ruleFor(date) {
+  const t = new Date(date).getTime();
+  let rule = RULES[0];
+  for (const r of RULES) if (r.from && t >= new Date(r.from).getTime()) rule = r;
+  return rule;
+}
+
+// Texte qui explique la règle (pour l'écran et le PDF)
+export function ruleText(rule) {
+  const groups = {};
+  for (const [id, r] of Object.entries(rule.rates)) (groups[r] ||= []).push(TYPE[id].full);
+  const parts = Object.entries(groups).sort((a, b) => a[0] - b[0])
+    .map(([r, names]) => `${Math.round(r * 100)} % sur ${names.join(", ")}`);
+  if (rule.fee) parts.push(`${rule.fee.toFixed(2).replace(".", ",")} $ par course (tous les types)`);
+  return "Déductions : " + parts.join(" · ") + ".";
+}

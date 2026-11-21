@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PAY_TYPES } from "../lib/config.js";
+import { PAY_TYPES, ruleFor, ruleText } from "../lib/config.js";
 import { money, summarize, weekLabel, weekName, weekRange } from "../lib/week.js";
 import { fetchCourses, niceError } from "../lib/data.js";
 import { toast } from "./Shell.jsx";
@@ -43,7 +43,7 @@ export default function Summary({ driverId, name, drivers, onCourses, reloadKey,
 
       <div className="seg" role="group" aria-label="Type de sommaire">
         <button aria-pressed={view === "brut"} onClick={() => setView("brut")}>Total brut</button>
-        <button aria-pressed={view === "net"} onClick={() => setView("net")}>Total net (−10 %)</button>
+        <button aria-pressed={view === "net"} onClick={() => setView("net")}>Total net</button>
       </div>
 
       <div className="total">
@@ -51,7 +51,7 @@ export default function Summary({ driverId, name, drivers, onCourses, reloadKey,
           <div className="l">{view === "brut" ? "Total brut" : "Total net"}</div>
           <div className="v">{courses ? money(view === "brut" ? sum.brut : sum.net) : "…"}</div>
         </div>
-        <div className="l right">{sum.n} courses{view === "net" && <><br />Déduction : −{money(sum.cut)}</>}</div>
+        <div className="l right">{sum.n} courses{view === "net" && <><br />Déductions : −{money(sum.ded)}{sum.fee > 0 && <><br />dont frais : −{money(sum.fee)}</>}</>}</div>
       </div>
 
       {courses === null ? (
@@ -70,20 +70,20 @@ export default function Summary({ driverId, name, drivers, onCourses, reloadKey,
             </table>
           ) : (
             <table>
-              <thead><tr><th>Type</th><th>Brut</th><th>−10 %</th><th>Net</th></tr></thead>
+              <thead><tr><th>Type</th><th>Brut</th><th>Déductions</th><th>Net</th></tr></thead>
               <tbody>
                 {rows.map((t) => {
                   const r = sum.by[t.id];
-                  return <tr key={t.id}><td>{t.full}</td><td>{money(r.brut)}</td><td className={t.cut ? "cut" : ""}>{t.cut ? "−" + money(r.cut) : "—"}</td><td>{money(r.net)}</td></tr>;
+                  return <tr key={t.id}><td>{t.full}</td><td>{money(r.brut)}</td><td className={r.ded ? "cut" : ""}>{r.ded ? "−" + money(r.ded) : "—"}</td><td>{money(r.net)}</td></tr>;
                 })}
-                <tr className="foot"><td>Total</td><td>{money(sum.brut)}</td><td className="cut">−{money(sum.cut)}</td><td>{money(sum.net)}</td></tr>
+                <tr className="foot"><td>Total</td><td>{money(sum.brut)}</td><td className="cut">−{money(sum.ded)}</td><td>{money(sum.net)}</td></tr>
               </tbody>
             </table>
           )}
         </div>
       )}
       {view === "net" && (
-        <p className="small muted">Déduction de 10 % sur TAD, TAL, Coupons gouvernement et Postes Canada. Aucune déduction sur Comptant, Interac, Coupon Loyal et STO.</p>
+        <p className="small muted">{ruleText(ruleFor(weekRange(offset).start))}{sum.fee > 0 ? ` Pourcentages : −${money(sum.pct)} · frais par course : −${money(sum.fee)}.` : ""}</p>
       )}
 
       {perDriver && courses && (
@@ -91,7 +91,7 @@ export default function Summary({ driverId, name, drivers, onCourses, reloadKey,
           <h3>Par chauffeur</h3>
           <div className="tablebox">
             <table>
-              <thead><tr><th>Chauffeur</th><th>Brut</th><th>−10 %</th><th>Net</th></tr></thead>
+              <thead><tr><th>Chauffeur</th><th>Brut</th><th>Déductions</th><th>Net</th></tr></thead>
               <tbody>
                 {perDriver.map((d) => (
                   <tr key={d.name}><td>{d.name}</td><td>{money(d.sum.brut)}</td><td className="cut">−{money(d.sum.cut)}</td><td>{money(d.sum.net)}</td></tr>
