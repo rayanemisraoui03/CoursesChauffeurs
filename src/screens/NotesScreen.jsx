@@ -18,7 +18,11 @@ export default function NotesScreen({ profile }) {
   }, [profile.id]);
   useEffect(() => { load(); }, [load]);
 
-  const zones = [...new Set((notes || []).map((n) => n.zone).filter(Boolean))];
+  const [mapZones, setMapZones] = useState([]);
+  useEffect(() => {
+    supabase.from("zones").select("name").order("sort").then(({ data }) => setMapZones((data || []).map((z) => z.name)));
+  }, []);
+  const zones = [...new Set([...mapZones, ...(notes || []).map((n) => n.zone)].filter(Boolean))];
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   async function add(e) {

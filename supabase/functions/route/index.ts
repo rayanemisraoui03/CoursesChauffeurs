@@ -1,0 +1,57 @@
+// Fonction serveur Supabase (gratuite) : calcule le plus court chemin en voiture.
+// Utilise OpenRouteService (gratuit, 2 000 trajets par jour).
+// La clé reste secrète ici, elle n'est jamais dans l'application.
+//
+// Réglages requis :
+//   Edge Functions > Secrets > ORS_API_KEY  (clé de openrouteservice.org)
+//   « Verify JWT » DÉSACTIVÉ (la fonction vérifie elle-même la connexion)
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const reply = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+const okCoord = (c: unknown) =>
+  Array.isArray(c) && c.length === 2 && c.every((n) => typeof n === "number" && Number.isFinite(n)) &&
+  Math.abs(c[0]) <= 180 && Math.abs(c[1]) <= 90;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  // Seulement pour les personnes connectées à l'application
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+  const { data: who } = await sb.auth.getUser(jwt);
+  if (!who?.user) return reply(401, { error: "Connexion requise." });
+
+  const key = Deno.env.get("ORS_API_KEY");
+  if (!key) return reply(500, { error: "Le calcul de trajet n'est pas encore configuré (clé ORS_API_KEY manquante)." });
+
+  const { from, to } = await req.json().catch(() => ({}));
+  if (!okCoord(from) || !okCoord(to)) return reply(400, { error: "Position de départ ou d'arrivée invalide." });
+
+  const res = await fetch("https://api.openrouteservice.org/v2/directions/driving-car/geojson", {
+    method: "POST",
+    headers: { Authorization: key, "Content-Type": "application/json", Accept: "application/geo+json" },
+    body: JSON.stringify({ coordinates: [from, to], language: "fr", instructions: true, units: "m" }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.features?.length) {
+    const msg = data?.error?.message || data?.error || `Erreur ${res.status}`;
+    return reply(502, { error: `Trajet introuvable : ${msg}` });
+  }
+
+  const f = data.features[0];
+  const seg = f.properties?.segments?.[0] ?? {};
+  return reply(200, {
+    line: f.geometry.coordinates,
+    distance: f.properties?.summary?.distance ?? 0,
+    duration: f.properties?.summary?.duration ?? 0,
+    steps: (seg.steps ?? []).map((s: { instruction: string; distance: number; duration: number; way_points: number[] }) => ({
+      text: s.instruction, distance: s.distance, duration: s.duration, end: s.way_points?.[1] ?? 0,
+    })),
+  });
+});

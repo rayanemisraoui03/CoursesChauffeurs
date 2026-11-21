@@ -3,6 +3,9 @@ import { supabase } from "../lib/supabase.js";
 import Shell, { Toast, toast, useHashTab } from "./Shell.jsx";
 import Summary from "./Summary.jsx";
 import { ManagerFeedback, ManagerNotes, ManagerSend, countNewFeedback } from "./ManagerPhase2.jsx";
+import { Suspense, lazy } from "react";
+
+const ManagerMap = lazy(() => import("./ManagerMap.jsx"));
 import { TYPE } from "../lib/config.js";
 import { fetchCourses, fetchDrivers, niceError } from "../lib/data.js";
 import { dayTime, money, summarize, weekRange } from "../lib/week.js";
@@ -10,11 +13,12 @@ import { dayTime, money, summarize, weekRange } from "../lib/week.js";
 const TABS = [
   ["equipe", "Équipe", "team"],
   ["sommaires", "Sommaires", "chart"],
+  ["carte", "Carte", "map"],
   ["notes", "Notes", "note"],
   ["envoyer", "Envoyer", "send"],
   ["avis", "Avis", "star"],
 ];
-const TITLES = { equipe: "Chauffeurs", sommaires: "Sommaires", notes: "Notes des chauffeurs", envoyer: "Envoyer un message", avis: "Avis des chauffeurs" };
+const TITLES = { equipe: "Chauffeurs", sommaires: "Sommaires", carte: "Carte", notes: "Notes des chauffeurs", envoyer: "Envoyer un message", avis: "Avis des chauffeurs" };
 
 export default function ManagerApp({ profile }) {
   const [tab, setTab] = useHashTab(TABS, "equipe");
@@ -35,6 +39,11 @@ export default function ManagerApp({ profile }) {
           <Team drivers={drivers} reload={loadDrivers} onSee={(id) => { setSelected(id); setTab("sommaires"); }} />
         )}
         {tab === "sommaires" && <Sommaires drivers={drivers} selected={selected} setSelected={setSelected} />}
+        {tab === "carte" && (
+          <Suspense fallback={<div className="empty">Chargement de la carte…</div>}>
+            <ManagerMap drivers={drivers} />
+          </Suspense>
+        )}
         {tab === "notes" && <ManagerNotes drivers={drivers} />}
         {tab === "envoyer" && <ManagerSend drivers={drivers} />}
         {tab === "avis" && <ManagerFeedback drivers={drivers} onChange={refreshFb} />}
