@@ -1,31 +1,43 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase.js";
-import Shell, { Toast, toast } from "./Shell.jsx";
+import Shell, { Toast, toast, useHashTab } from "./Shell.jsx";
 import Summary from "./Summary.jsx";
+import { ManagerFeedback, ManagerNotes, ManagerSend, countNewFeedback } from "./ManagerPhase2.jsx";
 import { TYPE } from "../lib/config.js";
 import { fetchCourses, fetchDrivers, niceError } from "../lib/data.js";
 import { dayTime, money, summarize, weekRange } from "../lib/week.js";
 
-const TABS = [["equipe", "Équipe", "team"], ["sommaires", "Sommaires", "chart"]];
-const TITLES = { equipe: "Chauffeurs", sommaires: "Sommaires" };
+const TABS = [
+  ["equipe", "Équipe", "team"],
+  ["sommaires", "Sommaires", "chart"],
+  ["notes", "Notes", "note"],
+  ["envoyer", "Envoyer", "send"],
+  ["avis", "Avis", "star"],
+];
+const TITLES = { equipe: "Chauffeurs", sommaires: "Sommaires", notes: "Notes des chauffeurs", envoyer: "Envoyer un message", avis: "Avis des chauffeurs" };
 
 export default function ManagerApp({ profile }) {
-  const [tab, setTab] = useState("equipe");
+  const [tab, setTab] = useHashTab(TABS, "equipe");
   const [drivers, setDrivers] = useState([]);
   const [selected, setSelected] = useState("all");
+  const [newFb, setNewFb] = useState(0);
 
   const loadDrivers = useCallback(() => fetchDrivers().then(setDrivers).catch((e) => toast(niceError(e))), []);
-  useEffect(() => { loadDrivers(); }, [loadDrivers]);
+  const refreshFb = useCallback(() => countNewFeedback().then(setNewFb).catch(() => {}), []);
+  useEffect(() => { loadDrivers(); refreshFb(); }, [loadDrivers, refreshFb]);
 
   const logout = <button className="btn sm ghost" onClick={() => supabase.auth.signOut()}>Sortir</button>;
 
   return (
     <>
-      <Shell who={`${profile.name} · gestionnaire`} title={TITLES[tab]} right={logout} tabs={TABS} tab={tab} setTab={setTab}>
+      <Shell who={`${profile.name} · gestionnaire`} title={TITLES[tab]} right={logout} tabs={TABS} tab={tab} setTab={setTab} badges={{ avis: newFb }}>
         {tab === "equipe" && (
           <Team drivers={drivers} reload={loadDrivers} onSee={(id) => { setSelected(id); setTab("sommaires"); }} />
         )}
         {tab === "sommaires" && <Sommaires drivers={drivers} selected={selected} setSelected={setSelected} />}
+        {tab === "notes" && <ManagerNotes drivers={drivers} />}
+        {tab === "envoyer" && <ManagerSend drivers={drivers} />}
+        {tab === "avis" && <ManagerFeedback drivers={drivers} onChange={refreshFb} />}
       </Shell>
       <Toast />
     </>

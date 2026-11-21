@@ -1,7 +1,37 @@
 // Service worker minimal : rend l'application installable et garde
 // l'interface disponible si le réseau coupe un instant.
 // Les données (courses) passent toujours par le réseau.
-const CACHE = "courses-v1";
+const CACHE = "courses-v2";
+
+// Notifications reçues du serveur (rappels, messages, avis)
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(
+    self.registration.showNotification(d.title || "Courses", {
+      body: d.body || "",
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      tag: d.tag,
+      vibrate: d.vibrate === false ? undefined : [200, 100, 200],
+      data: { url: d.url || "/" },
+    })
+  );
+});
+
+// Toucher la notification ouvre l'application au bon onglet
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
+});
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/index.html"])));
