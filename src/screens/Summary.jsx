@@ -3,14 +3,16 @@ import { PAY_TYPES } from "../lib/config.js";
 import { money, summarize, weekLabel, weekName, weekRange } from "../lib/week.js";
 import { fetchCourses, niceError } from "../lib/data.js";
 import { toast } from "./Shell.jsx";
+import CourseList from "./CourseList.jsx";
 
 // Sommaire brut / net d'une semaine.
 // driverId = un chauffeur, ou null pour tous (gestionnaire).
 // drivers = liste des chauffeurs (gestionnaire seulement, pour le tableau par chauffeur)
-export default function Summary({ driverId, name, drivers, onCourses, reloadKey }) {
+export default function Summary({ driverId, name, drivers, onCourses, reloadKey, showList, nameOf }) {
   const [offset, setOffset] = useState(0);
   const [view, setView] = useState("brut");
   const [courses, setCourses] = useState(null);
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -20,7 +22,7 @@ export default function Summary({ driverId, name, drivers, onCourses, reloadKey 
       .then((list) => { if (live) { setCourses(list); onCourses?.(list, offset); } })
       .catch((e) => { if (live) { setCourses([]); toast(niceError(e)); } });
     return () => { live = false; };
-  }, [driverId, offset, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [driverId, offset, reloadKey, tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sum = summarize(courses || []);
   const perDriver = !driverId && drivers
@@ -106,6 +108,13 @@ export default function Summary({ driverId, name, drivers, onCourses, reloadKey 
           .catch((e) => toast(niceError(e)))}>
         Exporter le sommaire en PDF
       </button>
+
+      {showList && courses && (
+        <>
+          <h3>Toutes les courses de la semaine</h3>
+          <CourseList courses={courses} nameOf={nameOf} onChanged={() => setTick((t) => t + 1)} />
+        </>
+      )}
     </>
   );
 }

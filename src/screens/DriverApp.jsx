@@ -58,7 +58,7 @@ export default function DriverApp({ profile, setProfile }) {
         {tab === "course" && (
           <CourseScreen profile={profile} onSaved={() => !profile.on_duty && setProfile({ ...profile, on_duty: true })} />
         )}
-        {tab === "semaine" && <Summary driverId={profile.id} name={profile.name} />}
+        {tab === "semaine" && <Summary driverId={profile.id} name={profile.name} showList />}
         {tab === "carte" && (
           <Suspense fallback={<div className="empty">Chargement de la carte…</div>}>
             <DriverMap profile={profile} gps={gps} />

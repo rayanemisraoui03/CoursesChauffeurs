@@ -172,6 +172,16 @@ section.stack { gap: 8px; }
 .filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .maplibregl-ctrl-attrib { font-size: 10px; }
 
+/* Liste des courses par jour */
+.day { display: grid; gap: 6px; }
+.dayhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 0 2px; }
+.rowbtn { width: 100%; border: 0; border-top: 1px solid var(--line); font: inherit; color: var(--ink); cursor: pointer; text-align: left; flex-wrap: nowrap; }
+.list .rowbtn:first-child { border-top: 0; }
+.rowbtn:active { background: var(--surface2); }
+.rowbtn .left { text-align: left; }
+.w-hour { width: 46px; flex: none; }
+.editrow { display: grid; gap: 10px; background: var(--surface2); }
+
 /* Message bref */
 .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0;
   background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600;

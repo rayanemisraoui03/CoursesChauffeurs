@@ -162,27 +162,8 @@ function Sommaires({ drivers, selected, setSelected }) {
           {drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
         </select>
       </label>
-      <Summary driverId={driverId} name={name} drivers={driverId ? null : drivers} onCourses={setList} reloadKey={reloadKey} />
-
-      <h3>Courses de la semaine <span className="muted small">· supprimer une erreur</span></h3>
-      {list.length ? (
-        <div className="list">
-          {list.slice(0, 100).map((c) => (
-            <div className="item" key={c.id}>
-              <span className="small muted num w-day">{dayTime(c.created_at)}</span>
-              <span className="grow">
-                {!driverId && <span className="small">{nameOf(c.driver_id)} </span>}
-                <span className={"chip" + (TYPE[c.pay_type]?.cut ? " cut" : "")}>{TYPE[c.pay_type]?.label}</span>
-              </span>
-              <b className="num">{money(c.amount)}</b>
-              <button className="btn sm ghost danger" onClick={() => remove(c.id)}>{confirm === c.id ? "Confirmer" : "Suppr."}</button>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="empty">Aucune course.</div>
-      )}
-      {list.length > 100 && <p className="small muted">Les 100 plus récentes sont affichées.</p>}
+      <Summary driverId={driverId} name={name} drivers={driverId ? null : drivers} onCourses={setList} reloadKey={reloadKey}
+        showList nameOf={driverId ? null : nameOf} />
     </>
   );
 }
