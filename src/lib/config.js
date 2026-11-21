@@ -23,11 +23,12 @@ export const PAY_TYPES = [
 export const TYPE = Object.fromEntries(PAY_TYPES.map((t) => [t.id, t]));
 
 // Règles de déduction, datées. Une course utilise la règle en vigueur à sa date.
-// rates : pourcentage retiré par type · fee : montant fixe retiré sur CHAQUE course
+// rates : pourcentage retiré par type
+// fee : montant fixe retiré par course, seulement pour les types de feeTypes
 export const RULES = [
-  { from: null, rates: { gouv: 0.10, poste: 0.10, tal: 0.10, tad: 0.10 }, fee: 0 },
-  // À partir du lundi 16 novembre 2026 : Postes Canada à 20 %, 1,05 $ par course
-  { from: "2026-11-16T00:00:00", rates: { gouv: 0.10, poste: 0.20, tal: 0.10, tad: 0.10 }, fee: 1.05 },
+  { from: null, rates: { gouv: 0.10, poste: 0.10, tal: 0.10, tad: 0.10 }, fee: 0, feeTypes: [] },
+  // À partir du lundi 16 novembre 2026 : Postes Canada à 20 %, 1,05 $ par course TAD, TAL et STO
+  { from: "2026-11-16T00:00:00", rates: { gouv: 0.10, poste: 0.20, tal: 0.10, tad: 0.10 }, fee: 1.05, feeTypes: ["tad", "tal", "sto"] },
 ];
 
 export function ruleFor(date) {
@@ -43,6 +44,8 @@ export function ruleText(rule) {
   for (const [id, r] of Object.entries(rule.rates)) (groups[r] ||= []).push(TYPE[id].full);
   const parts = Object.entries(groups).sort((a, b) => a[0] - b[0])
     .map(([r, names]) => `${Math.round(r * 100)} % sur ${names.join(", ")}`);
-  if (rule.fee) parts.push(`${rule.fee.toFixed(2).replace(".", ",")} $ par course (tous les types)`);
+  if (rule.fee && rule.feeTypes.length) {
+    parts.push(`${rule.fee.toFixed(2).replace(".", ",")} $ par course sur ${rule.feeTypes.map((id) => TYPE[id].full).join(", ")}`);
+  }
   return "Déductions : " + parts.join(" · ") + ".";
 }

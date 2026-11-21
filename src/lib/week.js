@@ -32,7 +32,7 @@ export function todayStart() {
 
 // Calcule les totaux brut et net à partir d'une liste de courses.
 // Chaque course suit la règle de déduction en vigueur à sa date :
-//   pct = pourcentage selon le type · fee = montant fixe par course
+//   pct = pourcentage selon le type · fee = montant fixe par course (types choisis)
 //   ded = pct + fee · net = brut − ded
 export function summarize(list) {
   const by = {};
@@ -45,7 +45,7 @@ export function summarize(list) {
     r.n += 1;
     r.brut += amount;
     r.pct += amount * (rule.rates[c.pay_type] || 0);
-    r.fee += rule.fee;
+    if (rule.feeTypes.includes(c.pay_type)) r.fee += rule.fee;
   }
   const tot = { brut: 0, pct: 0, fee: 0 };
   for (const t of PAY_TYPES) {
