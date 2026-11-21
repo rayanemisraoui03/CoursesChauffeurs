@@ -1,5 +1,6 @@
 // Cadre commun : en-tête, contenu, onglets en bas, message bref (toast)
 import { useEffect, useState } from "react";
+import InstallHint from "./InstallHint.jsx";
 
 const ICONS = {
   plus: <path d="M12 5v14M5 12h14" />,
@@ -41,7 +42,7 @@ export default function Shell({ who, title, right, tabs, tab, setTab, badges = {
         </div>
         {right}
       </header>
-      <main className="screen">{children}</main>
+      <main className="screen"><InstallHint />{children}</main>
       <nav className="tabs" style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
         {tabs.map(([id, label, icon]) => (
           <button key={id} aria-current={id === tab} onClick={() => setTab(id)}>

@@ -18,22 +18,25 @@ const STATUS_TEXT = {
 export function PushBlock() {
   const [status, setStatus] = useState("…");
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
   const refresh = useCallback(() => pushStatus().then(setStatus).catch(() => setStatus("unsupported")), []);
   useEffect(() => { refresh(); }, [refresh]);
 
   async function toggle() {
     setBusy(true);
+    setErr("");
     try {
       if (status === "on") { await disablePush(); toast("Notifications désactivées sur ce téléphone"); }
       else { await enablePush(); toast("Notifications activées"); }
-    } catch (e) { toast(niceError(e)); }
+    } catch (e) { setErr(niceError(e)); }
     setBusy(false);
     refresh();
   }
 
   return (
     <div className="toggle">
-      <div className="grow"><b>Notifications sur ce téléphone</b><div className="small muted">{STATUS_TEXT[status] || "Vérification…"}</div></div>
+      <div className="grow"><b>Notifications sur ce téléphone</b><div className="small muted">{STATUS_TEXT[status] || "Vérification…"}</div>
+        {err && <div className="small error">{err}</div>}</div>
       {(status === "on" || status === "off") && (
         <button className={"btn sm" + (status === "on" ? " ghost" : " amber")} disabled={busy} onClick={toggle}>
           {status === "on" ? "Désactiver" : "Activer"}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import { usernameToEmail } from "../lib/config.js";
+import InstallHint from "./InstallHint.jsx";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -23,6 +24,7 @@ export default function Login() {
 
   return (
     <div className="center">
+      <InstallHint />
       <div className="logo" aria-hidden="true"></div>
       <h1>Courses Chauffeurs</h1>
       <p className="muted">Connectez-vous une seule fois. Vous resterez connecté sur ce téléphone.</p>
