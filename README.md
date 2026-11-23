@@ -62,9 +62,9 @@ Les déductions sont **datées** dans [`src/lib/config.js`](src/lib/config.js) (
 | Période | Pourcentage | Frais fixes par course |
 |---|---|---|
 | Avant le 16 novembre 2026 | 10 % sur TAD, TAL, Coupon gouvernement, Postes Canada | — |
-| **Depuis le 16 novembre 2026** | **20 %** Postes Canada · **10 %** TAD, TAL, Coupon gouvernement | **1,05 $** sur TAD, TAL et STO |
+| **Depuis le 16 novembre 2026** | **20 %** Postes Canada · **10 %** TAD, TAL, STO, Coupon gouvernement | **1,05 $** sur TAD, TAL et STO |
 
-Comptant, Interac et Coupon Loyal : aucune déduction.
+Comptant, Interac et Coupon Loyal : aucune déduction. STO : aucune déduction avant le 16 novembre 2026.
 
 **Changer les règles :** ajouter une nouvelle ligne à la fin de `RULES` avec la date de début (`from`). Ne pas modifier les anciennes lignes.
 

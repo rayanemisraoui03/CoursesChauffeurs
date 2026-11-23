@@ -16,7 +16,7 @@ export const PAY_TYPES = [
   { id: "gouv", label: "Coupon gouv.", full: "Coupon gouvernement", cut: true },
   { id: "loyal", label: "Coupon Loyal", full: "Coupon Loyal", cut: false },
   { id: "poste", label: "Postes Canada", full: "Postes Canada", cut: true },
-  { id: "sto", label: "STO", full: "STO", cut: false },
+  { id: "sto", label: "STO", full: "STO", cut: true },
   { id: "tal", label: "TAL", full: "TAL", cut: true },
   { id: "tad", label: "TAD", full: "TAD", cut: true },
 ];
@@ -27,8 +27,8 @@ export const TYPE = Object.fromEntries(PAY_TYPES.map((t) => [t.id, t]));
 // fee : montant fixe retiré par course, seulement pour les types de feeTypes
 export const RULES = [
   { from: null, rates: { gouv: 0.10, poste: 0.10, tal: 0.10, tad: 0.10 }, fee: 0, feeTypes: [] },
-  // À partir du lundi 16 novembre 2026 : Postes Canada à 20 %, 1,05 $ par course TAD, TAL et STO
-  { from: "2026-11-16T00:00:00", rates: { gouv: 0.10, poste: 0.20, tal: 0.10, tad: 0.10 }, fee: 1.05, feeTypes: ["tad", "tal", "sto"] },
+  // À partir du lundi 16 novembre 2026 : Postes Canada à 20 %, STO à 10 %, 1,05 $ par course TAD, TAL et STO
+  { from: "2026-11-16T00:00:00", rates: { gouv: 0.10, poste: 0.20, sto: 0.10, tal: 0.10, tad: 0.10 }, fee: 1.05, feeTypes: ["tad", "tal", "sto"] },
 ];
 
 export function ruleFor(date) {
